@@ -428,3 +428,34 @@ test('GRAN : le jeu autonome conserve ses acquis historiques et reste séparé d
   assert.deepEqual(h.errors,[]);assert.deepEqual(h.external,[]);
  }finally{await h.close();}
 });
+
+test('Lisibilité activités 2 et 3 : énoncés agrandis, flèche longue et abaque neutre',async()=>{
+ const h=await setup(),{page}=h;
+ try{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(h.url);await fixture(page);
+  await page.locator('#moveLaunchBtn').click();
+  for(const width of [1440,1100,900,390,320]){
+   await page.setViewportSize({width,height:900});
+   const result=await page.locator('.moveEx').first().evaluate(el=>{
+    const eq=el.querySelector('.moveEquation'),a=eq.querySelector('svg'),r=el.querySelector('.moveRail').getBoundingClientRect();
+    return {font:parseFloat(getComputedStyle(eq).fontSize),arrow:a.getBoundingClientRect().width,rail:r.width,within:eq.getBoundingClientRect().right<=r.left+1,overflow:document.documentElement.scrollWidth>innerWidth};
+   });
+   assert.ok(result.font>=19 && result.arrow>=28 && result.rail>100 && result.within && !result.overflow,JSON.stringify({width,result}));
+  }
+  await page.locator('#homeBtn').click();
+  await page.setViewportSize({width:1440,height:900});
+  await page.locator('[data-mode="one"]').click();
+  const ex=page.locator('.t3Ex').first();
+  for(const width of [1440,1100,900,390,320]){
+   await page.setViewportSize({width,height:900});
+   const result=await ex.evaluate(el=>{
+    const eq=el.querySelector('.t3Expression'),abaque=el.querySelector('.t3Abacus'),units=[...el.querySelectorAll('.t3FromUnit,.t3ToUnit')];
+    return {font:parseFloat(getComputedStyle(eq).fontSize),abacus:abaque.getBoundingClientRect().width,plain:units.every(u=>getComputedStyle(u).textDecorationLine==='none'),overflow:document.documentElement.scrollWidth>innerWidth};
+   });
+   assert.ok(result.font>=20 && result.abacus>=Math.min(320,width-65) && result.plain && !result.overflow,JSON.stringify({width,result}));
+  }
+  assert.equal(await ex.locator('.t3Digit.commaCurrent').count(),1);
+  assert.deepEqual(h.errors,[]);assert.deepEqual(h.external,[]);
+ }finally{await h.close()}
+});
