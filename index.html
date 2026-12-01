@@ -412,10 +412,11 @@
 /* La colonne de droite réserve la place au pavé, mais sa position est fixée à la fenêtre. */
 #convertScreen .t3Layout{grid-template-columns:minmax(0,1fr) 205px}
 #convertScreen .t3Keypad{
- position:fixed;z-index:150;top:clamp(105px,17vh,160px);
+ --t3-keypad-top:max(clamp(105px,17vh,160px),var(--t3-keypad-clearance,0px));
+ position:fixed;z-index:150;top:var(--t3-keypad-top);
  right:max(24px,calc((100vw - 1420px)/2 + 30px));
  width:205px;max-width:205px;margin:0;
- max-height:calc(100dvh - 115px);overflow-y:auto;overscroll-behavior:contain;
+ max-height:max(0px,calc(100dvh - var(--t3-keypad-top) - 10px));overflow-y:auto;overscroll-behavior:contain;
 }
 @media(max-width:860px) and (min-width:781px){
  #convertScreen .t3Layout{grid-template-columns:minmax(0,1fr) 185px}
@@ -426,7 +427,7 @@
  #convertScreen .t3Layout{display:block;grid-template-columns:none}
  #convertScreen .t3Keypad{
   position:fixed;top:auto;bottom:0;left:0;right:0;
-  width:100%;max-width:none;max-height:none;overflow:visible;
+  width:100%;max-width:none;max-height:max(0px,calc(100dvh - var(--t3-keypad-clearance,0px)));overflow-y:auto;overflow-x:hidden;
   border-radius:17px 17px 0 0;padding:7px 12px max(8px,env(safe-area-inset-bottom));
   box-shadow:0 -6px 22px #102e4424;margin:0;
  }
@@ -2588,6 +2589,30 @@ document.addEventListener('keydown',e=>{
  if(/^[0-9]$/.test(e.key)){e.preventDefault();setKey(e.key)}
  else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();setKey(e.key==='Backspace'?'back':'clear')}
 });
+// Le pavé fixe ne peut jamais remonter sur le bandeau Accueil (ni sur le profil Connect).
+{
+ const screen=$('convertScreen'),header=document.querySelector('.shell > header');
+ let frame=0,previous=-1,panel=null;
+ function updateKeypadClearance(){
+  frame=0;
+  const bottom=Math.max(0,header?.getBoundingClientRect().bottom||0,panel?.getBoundingClientRect().bottom||0);
+  const clearance=Math.ceil(bottom)+8;
+  if(clearance!==previous){screen.style.setProperty('--t3-keypad-clearance',clearance+'px');previous=clearance}
+ }
+ function scheduleKeypadClearance(){if(!frame)frame=requestAnimationFrame(updateKeypadClearance)}
+ const observer=typeof ResizeObserver==='function'?new ResizeObserver(scheduleKeypadClearance):null;
+ if(header)observer?.observe(header);
+ function watchKeypadPanel(){
+  const next=document.getElementById('abaque-connect-panel');
+  if(next!==panel){if(panel)observer?.unobserve(panel);panel=next;if(panel)observer?.observe(panel);scheduleKeypadClearance()}
+ }
+ watchKeypadPanel();
+ new MutationObserver(watchKeypadPanel).observe(document.body,{childList:true});
+ window.addEventListener('resize',scheduleKeypadClearance,{passive:true});
+ window.addEventListener('scroll',scheduleKeypadClearance,{passive:true});
+ document.addEventListener('fullscreenchange',scheduleKeypadClearance);
+ updateKeypadClearance();
+}
 $('homeBtn').addEventListener('click',()=>{$('convertScreen').classList.add('hidden')});
 })();
 </script>

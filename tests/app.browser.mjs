@@ -459,3 +459,48 @@ test('Lisibilité activités 2 et 3 : énoncés agrandis, flèche longue et abaq
   assert.deepEqual(h.errors,[]);assert.deepEqual(h.external,[]);
  }finally{await h.close()}
 });
+
+test('Le pavé reste sous le bandeau Accueil, même quand sa hauteur augmente',async()=>{
+ const h=await setup(),{page}=h;
+ try{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(h.url);await fixture(page);
+  await page.locator('[data-mode="one"]').click();
+  const keypad=page.locator('#convertScreen .t3Keypad');
+  const check=async()=>{
+   await page.waitForFunction(()=>{
+    const rect=document.querySelector('#convertScreen .t3Keypad').getBoundingClientRect();
+    const header=document.querySelector('.shell > header').getBoundingClientRect();
+    const profile=document.getElementById('abaque-connect-panel')?.getBoundingClientRect();
+    return rect.top>=Math.max(0,header.bottom,profile?.bottom||0)+7&&rect.bottom<=innerHeight+1&&rect.height>0;
+   });
+   assert.equal(await keypad.isVisible(),true);
+  };
+  await check();
+  // Reproduit un bandeau agrandi (zoom, profil ou commandes sur plusieurs lignes).
+  await page.evaluate(()=>{
+   document.querySelector('.shell > header').style.minHeight='220px';
+   const profile=document.createElement('aside');profile.id='abaque-connect-panel';
+   profile.style.cssText='position:sticky;top:0;height:55px;z-index:20';
+   document.body.prepend(profile);window.scrollTo(0,0);
+  });
+  for(const [width,height] of [[1440,900],[1100,500],[800,500],[780,360],[390,420],[320,420]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>window.scrollTo(0,0));await check();
+   assert.ok(await page.locator('#homeBtn').evaluate(el=>{
+    const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }),width+'px : Accueil reste cliquable');
+   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await check();
+   await page.evaluate(()=>window.scrollTo(0,0));await check();
+  }
+  await page.setViewportSize({width:390,height:420});
+  await page.evaluate(()=>window.scrollTo(0,0));await check();
+  await keypad.locator('[data-t3key="7"]').click();
+  assert.equal(await page.locator('.t3Answer').first().inputValue(),'7');
+  await page.setViewportSize({width:1440,height:900});
+  await page.evaluate(()=>{document.querySelector('.shell > header').style.minHeight='';document.getElementById('abaque-connect-panel').remove();window.scrollTo(0,0)});
+  await check();await page.locator('#homeBtn').click();
+  assert.equal(await page.locator('#homeScreen').isVisible(),true);
+  assert.deepEqual(h.errors,[]);assert.deepEqual(h.external,[]);
+ }finally{await h.close()}
+});
