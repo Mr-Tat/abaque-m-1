@@ -2471,7 +2471,7 @@ function finishPage(firstGood,corrected=0){
  if(selectedMode==='sudden'){
    if(firstGood===1){
      suddenStreak++;
-     suddenCleanStreak=(series[0].usedUnits||series[0].usedManip)?0:suddenCleanStreak+1;
+     suddenCleanStreak=runUsedHelp?0:suddenCleanStreak+1;
      if(recordVariant==='sudden')window.MATHAS_PROGRESS.recordSudden(suddenStreak,suddenCleanStreak);
      notifyRecord(window.MATHAS_PROGRESS.recordScore(runScore,recordMode()));
    }else{lives=recordVariant==='lives'?lives-1:0;}
