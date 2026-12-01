@@ -287,7 +287,7 @@ test('Abaque : les anciennes réussites de la même démo réaffichent les troph
   await fixture(page,{
    stage1:{passes:['green','orange'],passScores:[12,10]},
    stage2:{passes:['orange','green'],passScores:[7,8]},
-   modes:{one:'green',three:'green',five:'green'},cleanPerfect:{one:true,three:true,five:true}
+   modes:{one:'green',three:'green',five:'green'},perfectModes:{one:true,three:true,five:true}
   });
   assert.deepEqual((await trophies(page)).sort(),['bronze','gold','silver']);
   assert.equal(await page.locator('.homeCard>.trophy-hint.earned').count(),3);
