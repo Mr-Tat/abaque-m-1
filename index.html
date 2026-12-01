@@ -1249,6 +1249,36 @@ body{
   font-size:clamp(.7rem,3vw,1rem)!important;padding:3px 0!important
  }
 }
+/* V4 Connect — deux aides indépendantes, abaque à gauche et virgule à droite */
+#convertScreen .t3ManipRow .t3BoardScroll.hidden,
+#convertScreen .t3ManipRow .t3BoardSide.hidden,
+#convertScreen .t3ManipRow .t3Abacus.hidden{display:none!important}
+
+#convertScreen .t3HelpControls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;width:min(100%,340px)!important;align-items:stretch!important}
+#convertScreen .t3HelpControls>.t3UnitsBtn,#convertScreen .t3HelpControls>.t3Open{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-width:0!important;min-height:48px!important;font-size:.76rem!important;padding:6px!important;white-space:normal!important;line-height:1.15!important}
+#convertScreen .t3HelpPrice{display:block;margin-top:3px;opacity:.8;font-size:.65rem;font-weight:800}
+#convertScreen .t3ManipRow{display:flex!important;flex-flow:row wrap!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;grid-template-columns:none!important;grid-template-areas:none!important;grid-template-rows:none!important}
+#convertScreen .t3ManipRow .t3AbacusZone{display:flex!important;grid-area:auto!important;grid-column:auto!important;flex:0 1 280px!important;width:min(280px,100%)!important;max-width:310px!important;min-width:0!important;align-self:center!important}
+#convertScreen .t3ManipRow .t3Abacus{width:100%!important}
+#convertScreen .t3ManipRow .t3BoardScroll{display:flex!important;grid-area:auto!important;grid-column:auto!important;flex:1 1 340px!important;width:auto!important;max-width:100%!important;min-width:0!important;justify-content:flex-start!important;align-items:center!important;overflow-x:auto!important;margin:0!important;padding:0!important}
+#convertScreen .t3ManipRow .t3BoardSide{display:flex!important;grid-area:auto!important;grid-column:auto!important;flex:0 1 128px!important;width:auto!important;min-width:110px!important;max-width:145px!important;flex-direction:column!important;justify-content:center!important;align-self:center!important}
+#convertScreen .t3ManipRow.abaqueOnly .t3BoardScroll,#convertScreen .t3ManipRow.abaqueOnly .t3BoardSide,#convertScreen .t3ManipRow.manipOnly .t3AbacusZone{display:none!important}
+#convertScreen .t3ManipRow.abaqueOnly .t3AbacusZone{flex:0 1 310px!important;width:min(310px,100%)!important}
+@media(max-width:760px){#convertScreen .t3HelpControls{width:100%!important}#convertScreen .t3HelpControls>.t3UnitsBtn,#convertScreen .t3HelpControls>.t3Open{font-size:.71rem!important}#convertScreen .t3ManipRow{justify-content:center!important}#convertScreen .t3ManipRow .t3AbacusZone{flex:0 1 310px!important;width:min(310px,100%)!important}#convertScreen .t3ManipRow .t3BoardScroll{flex:1 1 100%!important}#convertScreen .t3ManipRow .t3BoardSide{flex:1 1 100%!important;max-width:none!important;flex-direction:row!important}}
+
+#convertScreen .t3Abacus{width:100%;min-height:72px;padding:10px 6px;background:#eff7f4;border:1px solid #b8d4cf;border-radius:11px;display:flex;align-items:center}
+#convertScreen .t3Abacus .t3UnitLabels{display:grid;width:100%;grid-template-columns:repeat(7,minmax(0,1fr));margin:0}
+#convertScreen .t3Abacus .t3UnitLabel{min-width:0;height:42px;padding:12px 0 9px;font-size:.8rem}
+#convertScreen .t3HelpConfirm{grid-column:1/-1;background:#fff8e8;border:1px solid #e0af66;border-radius:10px;padding:10px}
+#convertScreen .t3HelpConfirm.hidden{display:none!important}
+#convertScreen .t3HelpConfirm>div{display:flex;gap:8px;justify-content:center}
+/* Aides activité 3 : abaques neutres, repères de virgule sans changement de dimensions. */
+#convertScreen .t3Digit.commaOriginal::after,#convertScreen .t3Digit.commaCurrent::after{
+ content:"";position:absolute;top:0;bottom:0;right:-3px;width:6px;border-radius:2px;background:#a4560d;pointer-events:none;z-index:2;
+}
+#convertScreen .t3Digit.commaOriginal::after{opacity:.30}
+#convertScreen .t3Digit.commaCurrent::after{opacity:1;z-index:3}
+#convertScreen .t3Digit:last-child::after{right:0}
 </style><link rel="stylesheet" href="./abaque.css?v=home-trophies-20261102"><script src="./environment.js"></script></head><body><svg class="trophy-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><symbol id="abaque-cup" viewBox="0 0 32 36"><path d="M7 5H2v7c0 5 4 8 9 8h10c5 0 9-3 9-8V5h-5v3h2v4c0 3-3 5-6 5H11c-3 0-6-2-6-5V8h2Z" fill="var(--cup-shadow)"/><path d="M7 3h18v10c0 6-4 10-9 10s-9-4-9-10Z" fill="var(--cup-body)"/><path d="M9 5h5v12c0 2 1 3 2 4-5-1-7-4-7-8Z" fill="var(--cup-light)"/><path d="M14 22h4v7h-4Z" fill="var(--cup-shadow)"/><path d="M12 27h8l3 4H9Z" fill="var(--cup-body)"/><path d="M7 31h18v3H7Z" fill="var(--cup-shadow)"/><path d="M7 2h18v3H7Z" fill="var(--cup-light)"/></symbol></svg><div class="shell"><header><div><div class="brand">MATH<span>'AS</span> / LONGUEURS <small class="mutedHead">v1.0.0</small></div></div><div id="recordLives" class="record-hearts hidden" role="status" aria-live="polite"></div><div class="headerBtns"><button id="homeBtn" class="btn dark hidden" type="button">← Accueil</button><button id="helpBtn" class="btn dark hidden" type="button">? Aide</button><button id="fullBtn" class="btn dark" type="button">⛶ Plein écran</button></div></header><main><aside class="demo-notice" role="note">🧪 Laboratoire · XP fictifs · aucun résultat Connect. Progression enregistrée sur cet appareil uniquement.</aside><section id="homeScreen"><div class="home-hero"><div class="home-intro"><div class="eyebrow">Math'as · Les unités de longueur</div><h1 class="screenTitle">L'abaque, étape par étape.</h1><p class="sub">Choisis une activité pour commencer.</p></div><aside class="personal-records" aria-label="Mon meilleur score et mes trophées"><div class="personal-best"><span class="record-label">Mon meilleur score</span><div class="personal-score"><strong id="personalBest">0</strong><span>points</span></div><small id="personalBestMode">À toi de jouer !</small></div><div class="personal-collection"><div class="collection-heading"><span>Trophées obtenus</span><strong id="personalTrophyCount">0 / 6</strong></div><div class="collection-cups" id="personalTrophies"><span class="collection-trophy trophy-bronze" data-collected="bronze" role="img" aria-label="Trophée bronze non obtenu"><svg class="trophy-icon" viewBox="0 0 32 36" aria-hidden="true"><use href="#abaque-cup"></use></svg></span><span class="collection-trophy trophy-silver" data-collected="silver" role="img" aria-label="Trophée argent non obtenu"><svg class="trophy-icon" viewBox="0 0 32 36" aria-hidden="true"><use href="#abaque-cup"></use></svg></span><span class="collection-trophy trophy-gold" data-collected="gold" role="img" aria-label="Trophée or non obtenu"><svg class="trophy-icon" viewBox="0 0 32 36" aria-hidden="true"><use href="#abaque-cup"></use></svg></span><span class="collection-trophy trophy-bronze" data-collected="sudden-bronze" role="img" aria-label="Mort subite · bronze non obtenu"><svg class="trophy-icon" viewBox="0 0 32 36" aria-hidden="true"><use href="#abaque-cup"></use></svg></span><span class="collection-trophy trophy-silver" data-collected="sudden-silver" role="img" aria-label="Mort subite · argent non obtenu"><svg class="trophy-icon" viewBox="0 0 32 36" aria-hidden="true"><use href="#abaque-cup"></use></svg></span><span class="collection-trophy trophy-gold" data-collected="sudden-gold" role="img" aria-label="Mort subite · or non obtenu"><svg class="trophy-icon" viewBox="0 0 32 36" aria-hidden="true"><use href="#abaque-cup"></use></svg></span></div></div></aside></div>
 <div class="scorePanel hidden" id="scorePanel" aria-label="Records de conversion">
   <div class="scorePanelRecords"><div class="scoreRecord"><span>☀️ Meilleur du jour</span><strong id="scoreDay">—</strong><small id="scoreDayMode">Aucun score aujourd’hui</small></div>
@@ -2133,10 +2163,12 @@ function choosePageTask(kind,usedPairs,usedSteps,usedDirections){
 function makeSeries(){
  const usedPairs=new Set(),usedSteps=new Set(),usedDirections=new Set();
  series=kindsForPage().map(kind=>choosePageTask(kind,usedPairs,usedSteps,usedDirections));
+ // Les aides gratuites sont affichées dès le départ et n'empêchent pas la coupe.
+ if(selectedMode==='one'||selectedMode==='three')for(const ex of series){ex.units=ex.usedUnits=true;ex.open=ex.usedManip=selectedMode==='one';ex.help=makeHelp(ex);}
  activeIndex=0;locked=false;correctionMode=false;
  $('t3Summary').textContent='';$('t3Progress').textContent='';$('t3Progress').classList.add('hidden');$('t3Verify').textContent=selectedMode==='sudden'?'✓ Valider':'✓ Vérifier les 4 réponses';
  $('t3PageLabel').textContent=selectedMode==='sudden'?`${recordVariant==='lives'?'3 vies':'Mort subite'} · question ${pageNumber+1}`:`Page ${pageNumber+1} / ${totalPages}`;
- $('t3Instructions').textContent=selectedMode==='sudden'&&recordVariant==='lives'?'3 vies : une réponse fausse termine cette conversion et retire un cœur. Les aides se retirent progressivement.':selectedMode!=='sudden'?(selectedMode==='one'?'1 page : abaque et manipulation gratuits. Pour la coupe, réussis sans aide.':selectedMode==='three'?'3 pages : abaque gratuit, manipulation −10 points.':'5 pages : abaque −5 points, manipulation −10 points.'):suddenStreak===0?'Mort subite : aucune erreur permise. Les aides se retirent progressivement.':suddenStreak<3?'Mort subite : unités verrouillées, manipulation de la virgule autorisée.':'Mort subite : autonomie totale, aucune aide disponible.';
+ $('t3Instructions').textContent=selectedMode==='sudden'&&recordVariant==='lives'?'3 vies : une réponse fausse termine cette conversion et retire un cœur. Les aides se retirent progressivement.':selectedMode!=='sudden'?(selectedMode==='one'?'1 page : abaque et manipulation gratuits ; les trophées restent accessibles.':selectedMode==='three'?'3 pages : abaque gratuit, manipulation −10 points.':'5 pages : abaque −5 points, manipulation −10 points.'):suddenStreak===0?'Mort subite : aucune erreur permise. Les aides se retirent progressivement.':suddenStreak<3?'Mort subite : unités verrouillées, manipulation de la virgule autorisée.':'Mort subite : autonomie totale, aucune aide disponible.';
  $('t3Verify').classList.remove('hidden');$('t3New').classList.add('hidden');
  scoreView();renderAll();
 }
@@ -2161,8 +2193,8 @@ function renderOne(i){
  el.classList.toggle('t3bad',ex.status==='badFinal');
  el.classList.toggle('t3retry',ex.status==='retry');
  el.classList.toggle('t3corrected',ex.status==='corrected');
- el.classList.toggle('unitsGuideActive',ex.open&&ex.units);
- el.classList.toggle('abaqueOnly',ex.units&&!ex.open);
+ el.classList.toggle('unitsGuideActive',false);
+ el.classList.toggle('abaqueOnly',false);
  const input=el.querySelector('.t3Answer');if(input.value!==ex.answer)input.value=ex.answer;
  input.disabled=locked||!['pending','retry'].includes(ex.status);input.classList.toggle('active',i===activeIndex&&!input.disabled);
  const manipulate=el.querySelector('.t3Open'),unitsBtn=el.querySelector('.t3UnitsBtn');
@@ -2174,6 +2206,8 @@ function renderOne(i){
  el.querySelector('.t3UnitsBtn').setAttribute('aria-pressed',String(ex.units));
  unitsBtn.innerHTML=unitsRestricted()?'🔒 Abaque indisponible':`<span>${ex.units?'▦ Masquer l’abaque':'▦ Afficher l’abaque'}</span><small class="t3HelpPrice">${helpPrice('units')}</small>`;
  el.querySelector('.t3Assistance').classList.toggle('hidden',!ex.open&&!ex.units);
+ el.querySelector('.t3Abacus').classList.toggle('hidden',!ex.units);
+ const aidRow=el.querySelector('.t3ManipRow');aidRow.classList.toggle('abaqueOnly',ex.units&&!ex.open);aidRow.classList.toggle('manipOnly',ex.open&&!ex.units);aidRow.querySelector('.t3BoardScroll').classList.toggle('hidden',!ex.open);aidRow.querySelector('.t3BoardSide').classList.toggle('hidden',!ex.open);
  const st=el.querySelector('.t3Status');
  st.textContent=ex.status==='good'?'✓ Correct.':ex.status==='retry'?'À corriger : deuxième essai.':ex.status==='corrected'?'✓ Corrigé au deuxième essai.':ex.status==='badFinal'?`✗ Réponse attendue : ${nice(ex.result)} ${ex.to}`:'';
  if(ex.open||ex.units)renderBoard(i);
@@ -2185,9 +2219,9 @@ function renderAll(){
  series.forEach((ex,i)=>{
   const article=document.createElement('article');article.className='t3Ex';
   article.innerHTML=`<div class="t3Prompt"><div class="t3Heading"><span class="t3Num">${i+1}</span><div class="t3Expression"><span>${nice(ex.source)} <span class="t3FromUnit">${ex.from}</span> =</span><input class="t3Answer" type="text" inputmode="none" readonly autocomplete="off" spellcheck="false" aria-label="Réponse de la conversion ${i+1} ; pavé numérique de Math’as ou clavier physique" maxlength="13"><span class="t3ToUnit">${ex.to}</span></div></div>
-   <div class="t3Controls"><div class="t3HelpControls"><button class="btn t3HelpBtn t3UnitsBtn" type="button" aria-pressed="false">▦ Afficher l’abaque</button><button class="btn t3HelpBtn t3Open" type="button" aria-expanded="false">↔ Manipuler la virgule</button></div><div class="t3Status" role="status"></div></div></div>
+   <div class="t3Controls"><div class="t3HelpControls"><button class="btn t3HelpBtn t3UnitsBtn" type="button" aria-pressed="false">▦ Afficher l’abaque</button><button class="btn t3HelpBtn t3Open" type="button" aria-expanded="false">↔ Manipuler la virgule</button><div class="t3HelpConfirm hidden" role="dialog" aria-label="Confirmation de l’aide"><p></p><div><button class="btn t3ConfirmCancel" type="button">Annuler</button><button class="btn t3ConfirmOk" type="button">OK</button></div></div></div><div class="t3Status" role="status"></div></div></div>
    <div class="t3Assistance hidden" aria-label="Manipulation de la virgule">
-   <div class="t3ManipRow"><div class="t3BoardScroll"><div class="t3Board"><div class="t3Movement" aria-hidden="true"></div><div class="t3UnitLabels hidden"></div><div class="t3Digits"></div><div class="t3Commas"></div></div></div>
+   <div class="t3ManipRow"><div class="t3AbacusZone"><div class="t3Abacus hidden" aria-label="Abaque métrique fixe"><div class="t3UnitLabels hidden"></div></div></div><div class="t3BoardScroll"><div class="t3Board"><div class="t3Movement" aria-hidden="true"></div><div class="t3Digits"></div><div class="t3Commas"></div></div></div>
    <div class="t3BoardSide"><div class="t3Direction" role="status" aria-live="polite"></div><div class="t3BoardActions"><button type="button" class="btn t3ResetHelp" aria-label="Recommencer la manipulation">↺ Recommencer</button></div></div></div></div>`;
   const input=article.querySelector('input');
   input.value=ex.answer;
@@ -2196,11 +2230,25 @@ function renderAll(){
   // Le champ reste sélectionnable, mais readonly empêche Windows d'ouvrir son clavier tactile.
   // Toute saisie passe par le pavé Math'as, ou par le clavier physique intercepté ci-dessous.
   input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nextAnswer()}});
+  const consent=article.querySelector('.t3HelpConfirm');
+  const ask=(action,kind)=>{
+   consent.querySelector('p').textContent='Utiliser cette aide ('+helpPrice(kind)+') ? Elle empêchera de gagner le trophée de cette série.';
+   consent.classList.remove('hidden');
+   const cancel=()=>{consent.classList.add('hidden');article.querySelector('.t3ConfirmOk').onclick=null;};
+   article.querySelector('.t3ConfirmCancel').onclick=cancel;
+   article.querySelector('.t3ConfirmOk').onclick=()=>{cancel();action();};
+  };
   article.querySelector('.t3Open').addEventListener('click',()=>{
-    if(helpRestricted())return;ex.open=!ex.open;if(ex.open){ex.helpUsed=true;ex.usedManip=true;if(!ex.help)ex.help=makeHelp(ex)}renderOne(i);
+   if(locked||helpRestricted())return;if(ex.open){ex.open=false;renderOne(i);return}
+   const action=()=>{ex.open=true;ex.usedManip=true;ex.helpUsed=selectedMode!=='one';if(!ex.help)ex.help=makeHelp(ex);renderOne(i)};
+   if(selectedMode==='one'||ex.usedManip)action();else ask(action,'manip');
   });
-  article.querySelector('.t3UnitsBtn').addEventListener('click',()=>{if(unitsRestricted())return;ex.units=!ex.units;if(ex.units){ex.helpUsed=true;ex.usedUnits=true;if(!ex.help)ex.help=makeHelp(ex)}renderOne(i)});
-  article.querySelector('.t3ResetHelp').addEventListener('click',()=>{ex.helpUsed=true;ex.help=makeHelp(ex);renderBoard(i);renderOne(i)});
+  article.querySelector('.t3UnitsBtn').addEventListener('click',()=>{
+   if(locked||unitsRestricted())return;if(ex.units){ex.units=false;renderOne(i);return}
+   const action=()=>{ex.units=true;ex.usedUnits=true;ex.helpUsed=ex.helpUsed||selectedMode==='five'||selectedMode==='sudden';if(!ex.help)ex.help=makeHelp(ex);renderOne(i)};
+   if(selectedMode==='one'||selectedMode==='three'||ex.usedUnits)action();else ask(action,'units');
+  });
+  article.querySelector('.t3ResetHelp').addEventListener('click',()=>{if(locked)return;ex.help=makeHelp(ex);renderBoard(i);renderOne(i)});
   host.appendChild(article);
  });
  series.forEach((_,i)=>renderOne(i));setActive(activeIndex);updateKeypadAction();
@@ -2223,7 +2271,9 @@ function setActive(i){
 function nextAnswer(){if(locked)return;const available=series.map((ex,i)=>['pending','retry'].includes(ex.status)?i:-1).filter(i=>i>=0);if(!available.length)return;let next=available.find(i=>i>activeIndex);if(next===undefined)next=available.find(i=>!series[i].answer)??available[0];setActive(next);$('t3ExList').children[next].querySelector('input').focus()}
 /* Associe chaque unité de l'énoncé à la même unité dans l'abaque,
    sans dessiner de déplacement ni révéler la direction à suivre. */
+const SHOW_ABACUS_CORRESPONDENCE_ARROWS=false;
 function drawUnitCorrespondences(article){
+ if(!SHOW_ABACUS_CORRESPONDENCE_ARROWS){article.querySelector(':scope > .t3Correspondences')?.remove();return;}
  let overlay=article.querySelector(':scope > .t3Correspondences');
  if(!article.classList.contains('unitsGuideActive')){overlay?.remove();return}
  const pairs=[
@@ -2327,6 +2377,7 @@ function refreshUnitCorrespondences(){
 }
 let t3LinkRedrawPending=false;
 function scheduleUnitCorrespondences(){
+ if(!SHOW_ABACUS_CORRESPONDENCE_ARROWS)return;
  if(t3LinkRedrawPending)return;
  t3LinkRedrawPending=true;
  requestAnimationFrame(()=>{t3LinkRedrawPending=false;refreshUnitCorrespondences()});
@@ -2340,9 +2391,6 @@ function renderBoard(i){
  const headers=article.querySelector('.t3UnitLabels');headers.replaceChildren();headers.classList.toggle('hidden',!ex.units);
  if(ex.units)UNITS.forEach((u,j)=>{
   const d=document.createElement('div');d.className='t3UnitLabel';
-  if(j===POS[ex.from])d.classList.add('from');
-  if(j===POS[ex.to])d.classList.add('to');
-  if(j===state.comma)d.classList.add('activeUnit');
   d.textContent=u;d.setAttribute('aria-hidden','true');headers.appendChild(d);
  });
  const board=article.querySelector('.t3Digits');board.replaceChildren();
@@ -2350,7 +2398,6 @@ function renderBoard(i){
   const j=state.positions.indexOf(k),digit=j>=0?state.digits[j]:null,origZero=digit==='0',removed=state.removed.has(k);
   const added=state.added.has(k);
   const d=document.createElement('div');d.className='t3Digit';d.tabIndex=0;
-  if(ex.units&&k===POS[ex.from])d.classList.add('from');
   if(removed)d.classList.add('zero-removed');
   if(added)d.classList.add('zero-added');
   d.textContent=removed?'':digit!==null?digit:(added?'0':'');
@@ -2394,7 +2441,7 @@ function renderBoard(i){
     comma.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();state.comma=e.key==='ArrowLeft'?Math.max(0,state.comma-1):e.key==='ArrowRight'?Math.min(6,state.comma+1):e.key==='Home'?0:6;visual();const focus=commas.querySelector('.t3Comma');focus?.focus()}});
     slot.appendChild(comma)}
   });
-  if(ex.units)[...headers.children].forEach((label,k)=>label.classList.toggle('activeUnit',k===state.comma));
+  [...board.children].forEach((digit,k)=>{digit.classList.toggle('commaCurrent',k===state.comma);digit.classList.toggle('commaOriginal',k===state.original&&k!==state.comma)});
   updateMovement();
  };
  visual();
@@ -2408,7 +2455,7 @@ function renderBoard(i){
 }
 function finishPage(firstGood,corrected=0){
  locked=true;runCorrect+=firstGood;runQuestions+=series.length;
- runUsedHelp=runUsedHelp||series.some(ex=>ex.usedUnits||ex.usedManip);
+ runUsedHelp=runUsedHelp||series.some(ex=>selectedMode==='one'?false:selectedMode==='three'?ex.usedManip:ex.usedUnits||ex.usedManip);
  const pagePoints=series.reduce((sum,ex)=>sum+calcPoints(ex),0);
  runScore+=pagePoints;
  scoreView(`+${pagePoints} points sur cette ${selectedMode==='sudden'?'conversion':'page'}`);
