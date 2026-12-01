@@ -265,11 +265,12 @@ test('Abaque : correction au deuxième essai et aides conservent les points nati
   assert.equal((await progress(page)).modeScores.one,3,'3 bonnes réponses au premier essai, pas 4');
   assert.equal((await progress(page)).recordsByMode.one,81,'3×25 + 6 points de correction');
   assert.equal(await page.locator('[data-mode="three"]').getAttribute('aria-disabled'),'true');
-  for(const [withUnits,expected] of [[false,95],[true,90]]){
+  for(const [withUnits,expected] of [[false,100],[true,100]]){
    await page.locator('[data-mode="one"]').click();
    const first=page.locator('.t3Ex').first();
-   await first.locator('.t3Open').click();
-   if(withUnits)await first.locator('.t3UnitsBtn').click();
+   assert.equal(await first.locator('.t3BoardScroll.hidden').count(),0);
+   assert.equal(await first.locator('.t3Abacus.hidden').count(),0);
+   if(!withUnits)await first.locator('.t3UnitsBtn').click();
    await inputConversion(page);
    assert.equal(await page.locator('#t3ScoreNow').textContent(),expected+' points');
    await modal(page,'Accueil');
@@ -286,7 +287,7 @@ test('Abaque : les anciennes réussites de la même démo réaffichent les troph
   await fixture(page,{
    stage1:{passes:['green','orange'],passScores:[12,10]},
    stage2:{passes:['orange','green'],passScores:[7,8]},
-   modes:{one:'green',three:'green',five:'green'}
+   modes:{one:'green',three:'green',five:'green'},perfectModes:{one:true,three:true,five:true}
   });
   assert.deepEqual((await trophies(page)).sort(),['bronze','gold','silver']);
   assert.equal(await page.locator('.homeCard>.trophy-hint.earned').count(),3);
