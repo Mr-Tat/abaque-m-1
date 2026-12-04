@@ -504,3 +504,25 @@ test('Le pavé reste sous le bandeau Accueil, même quand sa hauteur augmente',a
   assert.deepEqual(h.errors,[]);assert.deepEqual(h.external,[]);
  }finally{await h.close()}
 });
+
+test('Virgule : mode manuel par défaut, automatique optionnel et retour manuel',async()=>{
+ const h=await setup(),{page}=h;
+ try{
+  await page.goto(h.url);await fixture(page);await page.locator('[data-mode="one"]').click();
+  const ex=page.locator('.t3Ex').first(),auto=ex.locator('.t3AutoZeros'),comma=ex.locator('.t3Comma'),digits=ex.locator('.t3Digit');
+  if(!await auto.isVisible())await ex.locator('.t3Open').click();
+  assert.equal(await auto.getAttribute('aria-pressed'),'false');
+  const initial=await digits.allTextContents();
+  const pos=Number(await comma.getAttribute('aria-valuenow'));
+  await comma.focus();await page.keyboard.press(pos===0?'ArrowRight':'ArrowLeft');
+  assert.deepEqual(await digits.allTextContents(),initial,'la virgule ne change pas les zéros manuels');
+  const k=initial.findIndex(x=>x===''||x==='0');
+  assert.ok(k>=0);await digits.nth(k).click();const edited=await digits.allTextContents();assert.notDeepEqual(edited,initial);
+  await auto.click();assert.equal(await auto.getAttribute('aria-pressed'),'true');
+  const on=await digits.allTextContents();await digits.nth(k).click();assert.deepEqual(await digits.allTextContents(),on,'pas de modification manuelle en automatique');
+  await comma.focus();await page.keyboard.press('End');const after=await digits.allTextContents();assert.ok(after[6]);
+  await auto.click();assert.equal(await auto.getAttribute('aria-pressed'),'false');assert.deepEqual(await digits.allTextContents(),edited);
+  await ex.locator('.t3ResetHelp').click();assert.equal(await auto.getAttribute('aria-pressed'),'false');assert.deepEqual(await digits.allTextContents(),initial);
+  assert.deepEqual(h.errors,[]);
+ }finally{await h.close()}
+});
