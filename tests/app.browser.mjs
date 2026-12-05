@@ -505,24 +505,50 @@ test('Le pavé reste sous le bandeau Accueil, même quand sa hauteur augmente',a
  }finally{await h.close()}
 });
 
-test('Virgule : mode manuel par défaut, automatique optionnel et retour manuel',async()=>{
+test('Virgule : automatique par défaut, traces des zéros dans les deux modes et remise à zéro',async()=>{
  const h=await setup(),{page}=h;
  try{
   await page.goto(h.url);await fixture(page);await page.locator('[data-mode="one"]').click();
-  const ex=page.locator('.t3Ex').first(),auto=ex.locator('.t3AutoZeros'),comma=ex.locator('.t3Comma'),digits=ex.locator('.t3Digit');
-  if(!await auto.isVisible())await ex.locator('.t3Open').click();
-  assert.equal(await auto.getAttribute('aria-pressed'),'false');
-  const initial=await digits.allTextContents();
-  const pos=Number(await comma.getAttribute('aria-valuenow'));
-  await comma.focus();await page.keyboard.press(pos===0?'ArrowRight':'ArrowLeft');
-  assert.deepEqual(await digits.allTextContents(),initial,'la virgule ne change pas les zéros manuels');
-  const k=initial.findIndex(x=>x===''||x==='0');
-  assert.ok(k>=0);await digits.nth(k).click();const edited=await digits.allTextContents();assert.notDeepEqual(edited,initial);
-  await auto.click();assert.equal(await auto.getAttribute('aria-pressed'),'true');
-  const on=await digits.allTextContents();await digits.nth(k).click();assert.deepEqual(await digits.allTextContents(),on,'pas de modification manuelle en automatique');
-  await comma.focus();await page.keyboard.press('End');const after=await digits.allTextContents();assert.ok(after[6]);
-  await auto.click();assert.equal(await auto.getAttribute('aria-pressed'),'false');assert.deepEqual(await digits.allTextContents(),edited);
-  await ex.locator('.t3ResetHelp').click();assert.equal(await auto.getAttribute('aria-pressed'),'false');assert.deepEqual(await digits.allTextContents(),initial);
+  const exercises=page.locator('.t3Ex'),cases=[];
+  for(let i=0;i<await exercises.count();i++){
+   const ex=exercises.nth(i),auto=ex.locator('.t3AutoZeros'),comma=ex.locator('.t3Comma'),digits=ex.locator('.t3Digit');
+   if(!await auto.isVisible())await ex.locator('.t3Open').click();
+   assert.equal(await auto.getAttribute('aria-pressed'),'true');
+   const logical=()=>digits.evaluateAll(els=>els.map(el=>el.classList.contains('zero-removed')?'':el.textContent));
+   cases.push({ex,auto,comma,digits,logical,initial:await logical(),pos:Number(await comma.getAttribute('aria-valuenow'))});
+  }
+  // La première page comporte une conversion avec des zéros terminaux et au moins un déplacement vers la droite.
+  const plus=cases.find(c=>c.pos<6),minus=cases.find(c=>c.initial[c.pos]==='0');
+  assert.ok(plus&&minus,'la série contient des zéros à ajouter et retirer');
+  await plus.comma.focus();await page.keyboard.press('End');
+  assert.equal((await plus.logical())[6],'0');
+  assert.equal(await plus.digits.nth(6).evaluate(el=>el.classList.contains('zero-added')),true);
+  const nonzero=plus.initial.findIndex(d=>d!==''&&d!=='0');
+  assert.notEqual(await plus.digits.nth(6).evaluate(el=>getComputedStyle(el).color),await plus.digits.nth(nonzero).evaluate(el=>getComputedStyle(el).color));
+  await plus.digits.nth(6).click();assert.equal((await plus.logical())[6],'0','automatique : clic sans modification');
+  await plus.ex.locator('.t3ResetHelp').click();assert.deepEqual(await plus.logical(),plus.initial);
+  await minus.comma.focus();await page.keyboard.press('Home');
+  const k=minus.pos,ghost=minus.digits.nth(k).locator('.t3ZeroGhost');
+  assert.equal((await minus.logical())[k],'');
+  assert.equal(await minus.digits.nth(k).textContent(),'0');
+  assert.equal(await ghost.evaluate(el=>Number(getComputedStyle(el).opacity)),.22);
+  assert.match(await minus.digits.nth(k).getAttribute('aria-label'),/zéro retiré/);
+  const first=minus.initial.findIndex(d=>d!==''&&d!=='0'),last=minus.initial.findLastIndex(d=>d!==''&&d!=='0');
+  assert.deepEqual((await minus.logical()).slice(first,last+1),minus.initial.slice(first,last+1),'chiffres significatifs et zéros internes inchangés');
+  await minus.auto.click();assert.equal(await minus.auto.getAttribute('aria-pressed'),'false');assert.deepEqual(await minus.logical(),minus.initial);
+  await minus.digits.nth(k).click();assert.equal((await minus.logical())[k],'');assert.equal(await ghost.count(),1);
+  assert.equal(await ghost.evaluate(el=>Number(getComputedStyle(el).opacity)),.22);
+  const manual=await minus.logical();
+  await minus.comma.focus();await page.keyboard.press('End');assert.deepEqual(await minus.logical(),manual);
+  await minus.auto.click();assert.equal(await minus.auto.getAttribute('aria-pressed'),'true');
+  await minus.auto.click();assert.deepEqual(await minus.logical(),manual);
+  await minus.ex.locator('.t3ResetHelp').click();assert.equal(await minus.auto.getAttribute('aria-pressed'),'true');assert.deepEqual(await minus.logical(),minus.initial);
+  await plus.auto.click();assert.equal(await plus.auto.getAttribute('aria-pressed'),'false');
+  await plus.digits.nth(6).focus();await page.keyboard.press('Enter');
+  assert.equal((await plus.logical())[6],'0');assert.equal(await plus.digits.nth(6).evaluate(el=>el.classList.contains('zero-added')),true);
+  await plus.digits.nth(6).click();assert.equal((await plus.logical())[6],'');
+  await plus.ex.locator('.t3ResetHelp').click();assert.equal(await plus.auto.getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('.zero-added,.zero-removed').count(),0);
   assert.deepEqual(h.errors,[]);
  }finally{await h.close()}
 });
