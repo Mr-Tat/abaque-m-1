@@ -505,24 +505,42 @@ test('Le pavé reste sous le bandeau Accueil, même quand sa hauteur augmente',a
  }finally{await h.close()}
 });
 
-test('Virgule : mode manuel par défaut, automatique optionnel et retour manuel',async()=>{
+test('Virgule : automatique par défaut, traces des zéros dans les deux modes et remise à zéro',async()=>{
  const h=await setup(),{page}=h;
  try{
   await page.goto(h.url);await fixture(page);await page.locator('[data-mode="one"]').click();
   const ex=page.locator('.t3Ex').first(),auto=ex.locator('.t3AutoZeros'),comma=ex.locator('.t3Comma'),digits=ex.locator('.t3Digit');
   if(!await auto.isVisible())await ex.locator('.t3Open').click();
-  assert.equal(await auto.getAttribute('aria-pressed'),'false');
-  const initial=await digits.allTextContents();
-  const pos=Number(await comma.getAttribute('aria-valuenow'));
-  await comma.focus();await page.keyboard.press(pos===0?'ArrowRight':'ArrowLeft');
-  assert.deepEqual(await digits.allTextContents(),initial,'la virgule ne change pas les zéros manuels');
-  const k=initial.findIndex(x=>x===''||x==='0');
-  assert.ok(k>=0);await digits.nth(k).click();const edited=await digits.allTextContents();assert.notDeepEqual(edited,initial);
+  assert.equal(await auto.getAttribute('aria-pressed'),'true');
+  // Cas déterministe de manipulation uniquement ; aucune validation de réponse ni résultat enregistré.
+  await page.evaluate(()=>{series[0].source=30500;series[0].from='cm';series[0].help=makeHelp(series[0]);renderBoard(0)});
+  const logical=()=>page.evaluate(()=>{const s=series[0].help;return s.automatic?automaticHelpDigits(s):manualHelpDigits(s)});
+  const initial=['','3','0','5','0','0',''];
+  assert.deepEqual(await logical(),initial);
+  await comma.focus();await page.keyboard.press('End');
+  assert.equal((await logical())[6],'0');
+  assert.equal(await digits.nth(6).evaluate(el=>el.classList.contains('zero-added')),true);
+  assert.notEqual(await digits.nth(6).evaluate(el=>getComputedStyle(el).color),await digits.nth(3).evaluate(el=>getComputedStyle(el).color));
+  await digits.nth(6).click();assert.equal((await logical())[6],'0','automatique : clic sans modification');
+  await comma.focus();for(let j=0;j<3;j++)await page.keyboard.press('ArrowLeft');
+  assert.deepEqual(await logical(),['','3','0','5','','','']);
+  for(const k of [4,5]){
+   assert.equal(await digits.nth(k).textContent(),'0');
+   assert.equal(await digits.nth(k).locator('.t3ZeroGhost').evaluate(el=>Number(getComputedStyle(el).opacity)),.22);
+   assert.match(await digits.nth(k).getAttribute('aria-label'),/zéro retiré/);
+  }
+  assert.equal(await digits.nth(2).locator('.t3ZeroGhost').count(),0,'zéro interne conservé');
+  await auto.click();assert.equal(await auto.getAttribute('aria-pressed'),'false');assert.deepEqual(await logical(),initial);
+  await digits.nth(4).click();await digits.nth(0).focus();await page.keyboard.press('Enter');
+  const manual=['0','3','0','5','','0',''];
+  assert.deepEqual(await logical(),manual);
+  assert.equal(await digits.nth(4).locator('.t3ZeroGhost').count(),1);
+  assert.equal(await digits.nth(0).evaluate(el=>el.classList.contains('zero-added')),true);
+  await comma.focus();await page.keyboard.press('Home');assert.deepEqual(await logical(),manual);
   await auto.click();assert.equal(await auto.getAttribute('aria-pressed'),'true');
-  const on=await digits.allTextContents();await digits.nth(k).click();assert.deepEqual(await digits.allTextContents(),on,'pas de modification manuelle en automatique');
-  await comma.focus();await page.keyboard.press('End');const after=await digits.allTextContents();assert.ok(after[6]);
-  await auto.click();assert.equal(await auto.getAttribute('aria-pressed'),'false');assert.deepEqual(await digits.allTextContents(),edited);
-  await ex.locator('.t3ResetHelp').click();assert.equal(await auto.getAttribute('aria-pressed'),'false');assert.deepEqual(await digits.allTextContents(),initial);
+  await auto.click();assert.deepEqual(await logical(),manual);
+  await ex.locator('.t3ResetHelp').click();assert.equal(await auto.getAttribute('aria-pressed'),'true');assert.deepEqual(await logical(),initial);
+  assert.equal(await ex.locator('.zero-added,.zero-removed').count(),0);
   assert.deepEqual(h.errors,[]);
  }finally{await h.close()}
 });
