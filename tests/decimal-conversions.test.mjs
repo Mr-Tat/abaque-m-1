@@ -36,13 +36,14 @@ test('Représentation physique de la grille sans caractère virgule dans les cas
 test('Toutes les paires et tous les niveaux de précision restent exacts et dans la grille',()=>{
  for(const from of QUESTION_UNITS)for(const to of QUESTION_UNITS){
   if(from===to)continue;
-  for(let maxSignificant=1;maxSignificant<=7;maxSignificant++){
+  for(let maxDecimalPlaces=1;maxDecimalPlaces<=6;maxDecimalPlaces++){
    for(const fractional of [true,false]){
     for(let i=0;i<100;i++){
-     const task=generateDecimalConversion(from,to,{fractional,maxSignificant,random:()=>i/100});
+     const task=generateDecimalConversion(from,to,{fractional,maxDecimalPlaces,random:()=>i/100});
      assert.equal(parseLength(task.source,from),task.mm);
      assert.equal(parseLength(task.result,to),task.mm);
      assert.equal(decimalShape(task)==='integer',!fractional);
+     assert.ok(Math.max((task.source.split(',')[1]||'').length,(task.result.split(',')[1]||'').length)<=maxDecimalPlaces);
      assert.ok(task.mm>0&&task.mm<=MAX_MM);
     }
    }
