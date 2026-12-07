@@ -51,22 +51,24 @@ export function decimalShape(task){
  const a=task.source.includes(','),b=task.result.includes(',');
  return a?(b?'both':'source'):(b?'result':'integer');
 }
-// Bounded generation without retries: each supported ordered pair can produce
-// decimal questions, while mm itself necessarily remains an integer.
-export function generateDecimalConversion(from,to,{fractional=true,maxSignificant=4,random=Math.random}={}){
+// Bound fractional precision in the larger unit, not the physical magnitude.
+// Generate ordinary values across the abacus, including values below one.
+export function generateDecimalConversion(from,to,{fractional=true,maxDecimalPlaces=3,random=Math.random}={}){
  const high=Math.max(factor(from),factor(to)),low=Math.min(factor(from),factor(to));
  if(from===to)throw new RangeError('Conversion sans changement d’unité');
- if(!Number.isInteger(maxSignificant)||maxSignificant<1||maxSignificant>7)throw new RangeError('Précision invalide');
- const bound=Math.min(MAX_MM,10**maxSignificant-1);
+ if(!Number.isInteger(maxDecimalPlaces)||maxDecimalPlaces<1||maxDecimalPlaces>6)throw new RangeError('Précision invalide');
  const pick=n=>Math.min(n-1,Math.max(0,Math.floor(random()*n)));
  let mm;
  if(!fractional){
-  mm=(1+pick(Math.max(1,Math.floor(bound/high))))*high;
+  mm=(1+pick(Math.floor(MAX_MM/high)))*high;
  }else{
-  // Pick a non-multiple of the larger unit, with varying positions of digits.
-  const scale=low>1&&pick(2)===0?low:1;
-  const span=Math.max(1,Math.floor(Math.max(bound,scale)/scale));
-  const period=high/scale;
+  const available=Math.min(maxDecimalPlaces,String(high).length-1);
+  // When possible, vary whether the smaller unit is itself fractional.
+  const gap=String(high/low).length-1;
+  const depth=1+pick(available);
+  const places=available>gap&&pick(2)===0?Math.min(depth,gap):depth;
+  const scale=high/10**places,period=high/scale;
+  const span=Math.floor(MAX_MM/scale);
   const count=span-Math.floor(span/period);
   const k=pick(count);
   mm=(1+k+Math.floor(k/(period-1)))*scale;
