@@ -2107,10 +2107,10 @@ function renderLives(){
  box.querySelector('.heart-status').textContent=lives+' vies restantes';
 }
 $('homeBtn').addEventListener('click',()=>$('recordLives').classList.add('hidden'));
-let selectedMode=null, pageNumber=0, totalPages=1, runCorrect=0, runQuestions=0, suddenStreak=0, suddenCleanStreak=0, runUsedHelp=false, runFinished=false, runScore=0;
+let selectedMode=null, pageNumber=0, totalPages=1, runCorrect=0, runQuestions=0, suddenStreak=0, suddenCleanStreak=0, runUsedHelp=false, runFinished=false, runScore=0, runRawScore=0;
 const helpRestricted=()=>selectedMode==='sudden'&&suddenStreak>=3;
 const unitsRestricted=()=>selectedMode==='sudden'&&suddenStreak>=1;
-const nativeCalcPoints=ex=>{
+const calcPoints=ex=>{
  if(Number.isInteger(ex.earnedPoints))return ex.earnedPoints;
  if(ex.status==='badFinal')return 0;
  if(ex.status==='corrected')return 6;
@@ -2126,7 +2126,6 @@ const nativeCalcPoints=ex=>{
  const manipPenalty=selectedMode!=='one'&&ex.usedManip?10:0;
  return Math.max(0,base-unitsPenalty-manipPenalty);
 };
-const calcPoints=ex=>Number.isInteger(ex.earnedPoints)?ex.earnedPoints:Math.round(nativeCalcPoints(ex)*(window.MATHAS_PROGRESS.decimalRoute?1.25:1));
 function helpPrice(kind){
  if(selectedMode==='sudden')return kind==='units'?'−40 % des points':'−20 % des points';
  if(kind==='units')return selectedMode==='five'?(window.MATHAS_PROGRESS.decimalRoute?'−5 points avant bonus':'−5 points'):'Gratuit';
@@ -2268,7 +2267,7 @@ function startMode(mode,variant="sudden"){
  window.MATHAS_PROGRESS.beginRun();
  $('homeScreen').classList.add('hidden');$('moveScreen').classList.add('hidden');$('gameScreen').classList.add('hidden');
  $('convertScreen').classList.remove('hidden');$('homeBtn').classList.remove('hidden');$('helpBtn').classList.add('hidden');
- recordVariant=variant;lives=3;selectedMode=mode;totalPages={one:1,three:3,five:5,sudden:Infinity}[mode];pageNumber=0;runCorrect=0;runQuestions=0;suddenStreak=0;suddenCleanStreak=0;runUsedHelp=false;runFinished=false;runScore=0;
+ recordVariant=variant;lives=3;selectedMode=mode;totalPages={one:1,three:3,five:5,sudden:Infinity}[mode];pageNumber=0;runCorrect=0;runQuestions=0;suddenStreak=0;suddenCleanStreak=0;runUsedHelp=false;runFinished=false;runScore=0;runRawScore=0;
  $('t3Layout').classList.remove('hidden');$('t3SessionHead').classList.remove('hidden');
  makeSeries();renderLives();window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -2583,8 +2582,10 @@ function renderBoard(i){
 function finishPage(firstGood,corrected=0){
  locked=true;runCorrect+=firstGood;runQuestions+=series.length;
  runUsedHelp=runUsedHelp||series.some(ex=>selectedMode==='one'?false:selectedMode==='three'?ex.usedManip:ex.usedUnits||ex.usedManip);
- const pagePoints=series.reduce((sum,ex)=>sum+calcPoints(ex),0);
- runScore+=pagePoints;
+ const previousScore=runScore;
+ runRawScore+=series.reduce((sum,ex)=>sum+calcPoints(ex),0);
+ runScore=Math.round(runRawScore*(window.MATHAS_PROGRESS.decimalRoute?1.25:1));
+ const pagePoints=runScore-previousScore;
  scoreView(`+${pagePoints} points sur cette ${selectedMode==='sudden'?'conversion':'page'}`);
  if(pagePoints>0)window.MATHAS_CELEBRATE?.toast(`+${pagePoints} points !`);
  const notifyRecord=(res)=>{
