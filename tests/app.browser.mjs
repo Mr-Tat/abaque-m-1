@@ -552,3 +552,51 @@ test('Virgule : automatique par défaut, traces des zéros dans les deux modes e
   assert.deepEqual(h.errors,[]);
  }finally{await h.close()}
 });
+
+test('Parcours décimal : accueil, clavier, score et progression indépendante',async()=>{
+ const app=await setup();
+ try{
+  const {page}=app;
+  await page.goto(app.url);
+  assert.equal(await page.locator('#decimalRouteToggle').isVisible(),false);
+  await fixture(page,{modeScores:{one:4,three:12,five:20},recordsByMode:{one:111}});
+  const before=await progress(page);
+  await page.locator('#decimalRouteToggle').click();
+  assert.equal(await page.locator('#personalTrophyCount').textContent(),'0 / 4');
+  assert.equal(await page.locator('#launchBtn').isDisabled(),true);
+  assert.equal(await page.locator('#moveLaunchBtn').isDisabled(),true);
+  assert.equal(await page.locator('.homeModeBtn[data-mode="three"]').getAttribute('aria-disabled'),'true');
+  await page.locator('.homeModeBtn[data-mode="one"]').click();
+  assert.equal(await page.locator('.decimalCommaKey').isVisible(),true);
+  const {parseLength,formatLength}=await import('../decimal-conversions.mjs');
+  const articles=page.locator('.t3Ex');
+  assert.equal(await articles.count(),4);
+  for(let i=0;i<4;i++){
+   const article=articles.nth(i),input=article.locator('input.t3Answer');
+   const expression=await article.locator('.t3Expression').innerText();
+   const match=expression.match(/([\d\s,]+)\s*(km|m|cm|mm)\s*=[\s\S]*?(km|m|cm|mm)\s*$/);
+   assert.ok(match,expression);
+   const mm=parseLength(match[1].replace(/\s/g,''),match[2]);
+   const answer=formatLength(mm,match[3]);
+   await input.click();
+   for(const char of answer){
+    if(char===',')await page.locator('.decimalCommaKey').click();
+    else await page.keyboard.press(char);
+   }
+   assert.equal(await input.inputValue(),answer);
+  }
+  await page.locator('#t3Verify').click();
+  assert.match(await page.locator('#t3Summary').textContent(),/4\/4 · 125 points/);
+  await modal(page,'Accueil');
+  await page.locator('#decimalRouteToggle').click();
+  assert.equal(await page.locator('#personalTrophyCount').textContent(),'0 / 6');
+  assert.deepEqual(await progress(page),before);
+  await page.reload();
+  await page.locator('#decimalRouteToggle').click();
+  const dec=await page.evaluate(k=>JSON.parse(localStorage.getItem(k+'_decimal')),key);
+  assert.equal(dec.modeScores.one,4);
+  assert.equal(dec.recordsByMode.one,125);
+  assert.deepEqual(await progress(page),before);
+  assert.deepEqual(app.errors,[]);
+ }finally{await app.close();}
+});
