@@ -568,6 +568,22 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
   assert.equal(await page.locator('.homeModeBtn[data-mode="three"]').getAttribute('aria-disabled'),'true');
   await page.locator('.homeModeBtn[data-mode="one"]').click();
   assert.equal(await page.locator('.decimalCommaKey').isVisible(),true);
+
+  // Décimal : même prise sur le repère épais et points nominaux majorés.
+  const firstConversion=page.locator('.t3Ex').first();
+  assert.equal(await firstConversion.locator('.t3PointBadge').textContent(),'31,25 pts');
+  if(!await firstConversion.locator('.t3Comma').isVisible())await firstConversion.locator('.t3Open').click();
+  const decimalComma=firstConversion.locator('.t3Comma');
+  const oldComma=Number(await decimalComma.getAttribute('aria-valuenow'));
+  const nextComma=oldComma<6?oldComma+1:oldComma-1;
+  await firstConversion.locator('.t3CommaGrip').scrollIntoViewIfNeeded();
+  const gripBounds=await firstConversion.locator('.t3CommaGrip').boundingBox();
+  const slotBounds=await firstConversion.locator('.t3CommaSlot').nth(nextComma).boundingBox();
+  assert.ok(gripBounds&&slotBounds);
+  await page.mouse.move(gripBounds.x+gripBounds.width/2,gripBounds.y+gripBounds.height/2);
+  await page.mouse.down();await page.mouse.move(slotBounds.x+slotBounds.width/2,slotBounds.y+slotBounds.height/2,{steps:8});await page.mouse.up();
+  assert.equal(Number(await decimalComma.getAttribute('aria-valuenow')),nextComma);
+
   const {parseLength,formatLength}=await import('../decimal-conversions.mjs');
   const articles=page.locator('.t3Ex');
   assert.equal(await articles.count(),4);
