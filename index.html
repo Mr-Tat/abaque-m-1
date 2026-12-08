@@ -2316,13 +2316,13 @@ function renderOne(i){
  const input=el.querySelector('.t3Answer');if(input.value!==ex.answer)input.value=ex.answer;
  input.disabled=locked||!['pending','retry'].includes(ex.status);input.classList.toggle('active',i===activeIndex&&!input.disabled);
  const manipulate=el.querySelector('.t3Open'),unitsBtn=el.querySelector('.t3UnitsBtn');
- manipulate.disabled=helpRestricted();unitsBtn.disabled=unitsRestricted();
+ manipulate.disabled=locked||!['pending','retry'].includes(ex.status)||helpRestricted();unitsBtn.disabled=locked||!['pending','retry'].includes(ex.status)||unitsRestricted();
  manipulate.title=helpRestricted()?'Manipulation impossible dès la 4e question en Mort subite':'';
  unitsBtn.title=unitsRestricted()?'Abaque indisponible dès la 2e question en Mort subite':'';
  manipulate.setAttribute('aria-expanded',String(ex.open));
- manipulate.innerHTML=helpRestricted()?'🔒 Manipulation indisponible':`<span>${ex.open?'↔ Masquer la manipulation':'↔ Manipuler la virgule'}</span><small class="t3HelpPrice">${helpPrice('manip')}</small>`;
+ manipulate.innerHTML=helpRestricted()?'🔒 Manipulation indisponible':`<span>${ex.open?'↔ Masquer la manipulation':'↔ Manipuler la virgule'}</span><small class="t3HelpPrice">${ex.status==='retry'?'Gratuit':helpPrice('manip')}</small>`;
  el.querySelector('.t3UnitsBtn').setAttribute('aria-pressed',String(ex.units));
- unitsBtn.innerHTML=unitsRestricted()?'🔒 Abaque indisponible':`<span>${ex.units?'▦ Masquer l’abaque':'▦ Afficher l’abaque'}</span><small class="t3HelpPrice">${helpPrice('units')}</small>`;
+ unitsBtn.innerHTML=unitsRestricted()?'🔒 Abaque indisponible':`<span>${ex.units?'▦ Masquer l’abaque':'▦ Afficher l’abaque'}</span><small class="t3HelpPrice">${ex.status==='retry'?'Gratuit':helpPrice('units')}</small>`;
  el.querySelector('.t3Assistance').classList.toggle('hidden',!ex.open&&!ex.units);
  el.querySelector('.t3Abacus').classList.toggle('hidden',!ex.units);
  const aidRow=el.querySelector('.t3ManipRow');aidRow.classList.toggle('abaqueOnly',ex.units&&!ex.open);aidRow.classList.toggle('manipOnly',ex.open&&!ex.units);aidRow.querySelector('.t3BoardScroll').classList.toggle('hidden',!ex.open);aidRow.querySelector('.t3BoardSide').classList.toggle('hidden',!ex.open);
@@ -2357,14 +2357,14 @@ function renderAll(){
    article.querySelector('.t3ConfirmOk').onclick=()=>{cancel();action();};
   };
   article.querySelector('.t3Open').addEventListener('click',()=>{
-   if(locked||helpRestricted())return;if(ex.open){ex.open=false;renderOne(i);return}
-   const action=()=>{ex.open=true;ex.usedManip=true;ex.helpUsed=selectedMode!=='one';if(!ex.help)ex.help=makeHelp(ex);renderOne(i)};
-   if(selectedMode==='one'||ex.usedManip)action();else ask(action,'manip');
+   if(locked||helpRestricted()||!['pending','retry'].includes(ex.status))return;if(ex.open){ex.open=false;renderOne(i);return}
+   const action=()=>{ex.open=true;if(ex.status!=='retry'){ex.usedManip=true;ex.helpUsed=ex.helpUsed||selectedMode!=='one';}if(!ex.help)ex.help=makeHelp(ex);renderOne(i)};
+   if(ex.status==='retry'||selectedMode==='one'||ex.usedManip)action();else ask(action,'manip');
   });
   article.querySelector('.t3UnitsBtn').addEventListener('click',()=>{
-   if(locked||unitsRestricted())return;if(ex.units){ex.units=false;renderOne(i);return}
-   const action=()=>{ex.units=true;ex.usedUnits=true;ex.helpUsed=ex.helpUsed||selectedMode==='five'||selectedMode==='sudden';if(!ex.help)ex.help=makeHelp(ex);renderOne(i)};
-   if(selectedMode==='one'||selectedMode==='three'||ex.usedUnits)action();else ask(action,'units');
+   if(locked||unitsRestricted()||!['pending','retry'].includes(ex.status))return;if(ex.units){ex.units=false;renderOne(i);return}
+   const action=()=>{ex.units=true;if(ex.status!=='retry'){ex.usedUnits=true;ex.helpUsed=ex.helpUsed||selectedMode==='five'||selectedMode==='sudden';}if(!ex.help)ex.help=makeHelp(ex);renderOne(i)};
+   if(ex.status==='retry'||selectedMode==='one'||selectedMode==='three'||ex.usedUnits)action();else ask(action,'units');
   });
   article.querySelector('.t3AutoZeros').addEventListener('click',()=>{if(locked||!ex.open||!ex.help)return;ex.help.automatic=!ex.help.automatic;renderBoard(i);article.querySelector('.t3AutoZeros').focus()});
   article.querySelector('.t3ResetHelp').addEventListener('click',()=>{if(locked)return;ex.help=makeHelp(ex);renderBoard(i);renderOne(i)});
