@@ -561,6 +561,7 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
   assert.equal(await page.locator('#decimalRouteToggle').isVisible(),false);
   await fixture(page,{modeScores:{one:4,three:12,five:20},recordsByMode:{one:111}});
   const before=await progress(page);
+  assert.equal(await page.locator('#decimalRouteToggle').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(198, 40, 53)');
   await page.locator('#decimalRouteToggle').click();
   assert.equal(await page.locator('#personalTrophyCount').textContent(),'0 / 4');
   assert.equal(await page.locator('#launchBtn').isDisabled(),true);
