@@ -1312,7 +1312,7 @@ body{
 
 /* Parcours avancé : accueil distinct, sans altérer les couleurs de validation. */
 .decimalRouteArea{max-width:1100px;margin:20px auto 10px;text-align:center}
-#decimalRouteToggle{background:#654096;color:white;border:2px solid #654096;min-height:54px;width:min(100%,520px);font-size:1.05rem}
+#decimalRouteToggle{background:#c62835;color:white;border:2px solid #a91d2a;min-height:54px;width:min(100%,520px);font-size:1.05rem}
 .decimal-route #decimalRouteToggle{background:#167b82;border-color:#167b82}
 .decimal-route #homeScreen{background:#f5effb;border-radius:20px}
 .decimal-route #decimalRouteLabel{font-weight:850;color:#654096}
@@ -1321,6 +1321,20 @@ body{
 .decimal-route #homeScreen .homeCard:not(.inactivePrerequisite){border-color:#b9a2d8}
 .decimal-route #homeScreen .personal-records{border-color:#b9a2d8}
 .decimalCommaKey{grid-column:1/-1}
+
+/* Activité 3 : points par conversion et prise de la virgule, deux parcours. */
+#convertScreen .t3PointBadge{margin-left:auto;flex:none;white-space:nowrap;font-size:.85rem;font-weight:900;font-variant-numeric:tabular-nums;padding:3px 7px;border-radius:8px;color:#865700;background:#fff0c2}
+#convertScreen .t3PointBadge[data-state="earned"]{color:#17643e;background:#dff5e7}
+#convertScreen .t3PointBadge[data-state="lost"]{color:#a53644;background:#ffe5e8}
+#convertScreen .t3PointBadge[data-state="waiting"]{color:#526771;background:#edf1f2}
+#convertScreen .t3Prompt .t3Heading{flex-wrap:wrap}
+#convertScreen .t3CommaSlot.selected{cursor:grab;touch-action:none}
+#convertScreen .t3CommaGrip{position:absolute;top:0;bottom:0;right:-15px;width:32px;z-index:5;cursor:grab;touch-action:none;user-select:none;background:transparent}
+#convertScreen .t3Digit:last-child .t3CommaGrip{right:0;width:18px}
+#homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode){background:linear-gradient(145deg,#167b82,#14676d);border-color:#14676d;color:white}
+#homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode)>span:nth-child(2){color:#e4f6f5}
+#homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode) .modeResult{color:#173044;background:#f3f8f6;border-color:#d5e5e2}
+.decimal-route #homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode){background:linear-gradient(145deg,#7650aa,#563580);border-color:#563580}
 </style><link rel="stylesheet" href="./abaque.css?v=home-trophies-20261102"><script src="./environment.js"></script></head><body><svg class="trophy-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><symbol id="abaque-cup" viewBox="0 0 32 36"><path d="M7 5H2v7c0 5 4 8 9 8h10c5 0 9-3 9-8V5h-5v3h2v4c0 3-3 5-6 5H11c-3 0-6-2-6-5V8h2Z" fill="var(--cup-shadow)"/><path d="M7 3h18v10c0 6-4 10-9 10s-9-4-9-10Z" fill="var(--cup-body)"/><path d="M9 5h5v12c0 2 1 3 2 4-5-1-7-4-7-8Z" fill="var(--cup-light)"/><path d="M14 22h4v7h-4Z" fill="var(--cup-shadow)"/><path d="M12 27h8l3 4H9Z" fill="var(--cup-body)"/><path d="M7 31h18v3H7Z" fill="var(--cup-shadow)"/><path d="M7 2h18v3H7Z" fill="var(--cup-light)"/></symbol></svg><div class="shell"><header><div><div class="brand">MATH<span>'AS</span> / LONGUEURS <small class="mutedHead">v1.0.0</small></div></div><div id="recordLives" class="record-hearts hidden" role="status" aria-live="polite"></div><div class="headerBtns"><button id="homeBtn" class="btn dark hidden" type="button">← Accueil</button><button id="helpBtn" class="btn dark hidden" type="button">? Aide</button><button id="fullBtn" class="btn dark" type="button">⛶ Plein écran</button></div></header><main><aside class="demo-notice" role="note">🧪 Laboratoire · XP fictifs · aucun résultat Connect. Progression enregistrée sur cet appareil uniquement.</aside><section id="homeScreen"><div class="home-hero"><div class="home-intro"><div class="eyebrow">Math'as · Les unités de longueur</div><h1 class="screenTitle">L'abaque, étape par étape.</h1><p id="decimalRouteLabel" class="hidden">Parcours avancé · Nombres décimaux</p><p class="sub">Choisis une activité pour commencer.</p></div><aside class="personal-records" aria-label="Mon meilleur score et mes trophées"><div class="personal-best"><span class="record-label">Mon meilleur score</span><div class="personal-score"><strong id="personalBest">0</strong><span>points</span></div><small id="personalBestMode">À toi de jouer !</small></div><div class="personal-collection"><div class="collection-heading"><span>Trophées obtenus</span><strong id="personalTrophyCount">0 / 6</strong></div><div class="collection-cups" id="personalTrophies"><span class="collection-trophy trophy-bronze" data-collected="bronze" role="img" aria-label="Trophée bronze non obtenu"><svg class="trophy-icon" viewBox="0 0 32 36" aria-hidden="true"><use href="#abaque-cup"></use></svg></span><span class="collection-trophy trophy-silver" data-collected="silver" role="img" aria-label="Trophée argent non obtenu"><svg class="trophy-icon" viewBox="0 0 32 36" aria-hidden="true"><use href="#abaque-cup"></use></svg></span><span class="collection-trophy trophy-gold" data-collected="gold" role="img" aria-label="Trophée or non obtenu"><svg class="trophy-icon" viewBox="0 0 32 36" aria-hidden="true"><use href="#abaque-cup"></use></svg></span><span class="collection-trophy trophy-bronze" data-collected="sudden-bronze" role="img" aria-label="Mort subite · bronze non obtenu"><svg class="trophy-icon" viewBox="0 0 32 36" aria-hidden="true"><use href="#abaque-cup"></use></svg></span><span class="collection-trophy trophy-silver" data-collected="sudden-silver" role="img" aria-label="Mort subite · argent non obtenu"><svg class="trophy-icon" viewBox="0 0 32 36" aria-hidden="true"><use href="#abaque-cup"></use></svg></span><span class="collection-trophy trophy-gold" data-collected="sudden-gold" role="img" aria-label="Mort subite · or non obtenu"><svg class="trophy-icon" viewBox="0 0 32 36" aria-hidden="true"><use href="#abaque-cup"></use></svg></span></div></div></aside></div>
 <div class="scorePanel hidden" id="scorePanel" aria-label="Records de conversion">
   <div class="scorePanelRecords"><div class="scoreRecord"><span>☀️ Meilleur du jour</span><strong id="scoreDay">—</strong><small id="scoreDayMode">Aucun score aujourd’hui</small></div>
@@ -2079,7 +2093,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('moveAbacus').cl
 })();
 </script>
 <script type="module">
-import {generateDecimalConversion,correctDecimalAnswer,abacusDigits} from './decimal-conversions.mjs';
+import {generateDecimalConversion,generateDecimalSeries,correctDecimalAnswer,abacusDigits} from './decimal-conversions.mjs?v=20261209-transitions';
 /* Activité 3 — conversions d'entiers et de décimaux, avec manipulations locales (aucun serveur). */
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -2108,28 +2122,22 @@ function renderLives(){
 }
 $('homeBtn').addEventListener('click',()=>$('recordLives').classList.add('hidden'));
 let selectedMode=null, pageNumber=0, totalPages=1, runCorrect=0, runQuestions=0, suddenStreak=0, suddenCleanStreak=0, runUsedHelp=false, runFinished=false, runScore=0, runRawScore=0;
-const helpRestricted=()=>selectedMode==='sudden'&&suddenStreak>=3;
-const unitsRestricted=()=>selectedMode==='sudden'&&suddenStreak>=1;
+const helpRestricted=()=>false;
+const unitsRestricted=()=>false;
 const calcPoints=ex=>{
  if(Number.isInteger(ex.earnedPoints))return ex.earnedPoints;
  if(ex.status==='badFinal')return 0;
- if(ex.status==='corrected')return 6;
+ if(ex.status==='corrected')return 0;
  if(ex.status!=='good')return 0;
  const nativeRecordBase=30+5*Math.floor(suddenStreak/4);
  const base=selectedMode==='sudden'?(recordVariant==='lives'?Math.round(nativeRecordBase/1.2):nativeRecordBase):25+2*pageNumber;
- if(selectedMode==='sudden'){
-  if(ex.usedUnits)return Math.round(base*.6);
-  if(ex.usedManip)return Math.round(base*.8);
-  return base;
- }
- const unitsPenalty=selectedMode==='five'&&ex.usedUnits?5:0;
- const manipPenalty=selectedMode!=='one'&&ex.usedManip?10:0;
+ const unitsPenalty=['five','sudden'].includes(selectedMode)&&ex.usedUnits?1:0;
+ const manipPenalty=selectedMode!=='one'&&ex.usedManip?1:0;
  return Math.max(0,base-unitsPenalty-manipPenalty);
 };
 function helpPrice(kind){
- if(selectedMode==='sudden')return kind==='units'?'−40 % des points':'−20 % des points';
- if(kind==='units')return selectedMode==='five'?(window.MATHAS_PROGRESS.decimalRoute?'−5 points avant bonus':'−5 points'):'Gratuit';
- return selectedMode==='one'?'Gratuit':(window.MATHAS_PROGRESS.decimalRoute?'−10 points avant bonus':'−10 points');
+ const free=selectedMode==='one'||(selectedMode==='three'&&kind==='units');
+ return free?'Gratuit':window.MATHAS_PROGRESS.decimalRoute?'−1 point avant bonus':'−1 point';
 }
 function scoreView(message){
  $('t3ScoreNow').textContent=`${runScore} ${runScore===1?'point':'points'}`;
@@ -2251,13 +2259,18 @@ function choosePageTask(kind,usedPairs,usedSteps,usedDirections){
 function makeSeries(){
  document.querySelector('.decimalCommaKey').classList.toggle('hidden',!window.MATHAS_PROGRESS.decimalRoute);
  const usedPairs=new Set(),usedSteps=new Set(),usedDirections=new Set();
- series=kindsForPage().map(kind=>choosePageTask(kind,usedPairs,usedSteps,usedDirections));
+ series=window.MATHAS_PROGRESS.decimalRoute?generateDecimalSeries({
+  count:selectedMode==='sudden'?1:4,
+  maxShift:selectedMode==='sudden'?(suddenStreak<3?3:suddenStreak<7?5:6):(pageNumber===0?3:pageNumber===1?5:6),
+  maxDecimalPlaces:selectedMode==='sudden'?Math.min(6,1+Math.floor(suddenStreak/3)):Math.min(6,1+pageNumber),
+  offset:pageNumber,history:historyConversions
+ }).map(task=>({...task,answer:'',open:false,units:false,shown:false,checked:false,status:'pending',help:null,helpUsed:false,usedManip:false,usedUnits:false,earnedPoints:null})):kindsForPage().map(kind=>choosePageTask(kind,usedPairs,usedSteps,usedDirections));
  // Les aides gratuites sont affichées dès le départ et n'empêchent pas la coupe.
  if(selectedMode==='one'||selectedMode==='three')for(const ex of series){ex.units=ex.usedUnits=true;ex.open=ex.usedManip=selectedMode==='one';ex.help=makeHelp(ex);}
  activeIndex=0;locked=false;correctionMode=false;
  $('t3Summary').textContent='';$('t3Progress').textContent='';$('t3Progress').classList.add('hidden');$('t3Verify').textContent=selectedMode==='sudden'?'✓ Valider':'✓ Vérifier les 4 réponses';
  $('t3PageLabel').textContent=selectedMode==='sudden'?`${recordVariant==='lives'?'3 vies':'Mort subite'} · question ${pageNumber+1}`:`Page ${pageNumber+1} / ${totalPages}`;
- $('t3Instructions').textContent=selectedMode==='sudden'&&recordVariant==='lives'?'3 vies : une réponse fausse termine cette conversion et retire un cœur. Les aides se retirent progressivement.':selectedMode!=='sudden'?(selectedMode==='one'?'1 page : abaque et manipulation gratuits ; les trophées restent accessibles.':selectedMode==='three'?'3 pages : abaque gratuit, manipulation −10 points.':'5 pages : abaque −5 points, manipulation −10 points.'):suddenStreak===0?'Mort subite : aucune erreur permise. Les aides se retirent progressivement.':suddenStreak<3?'Mort subite : unités verrouillées, manipulation de la virgule autorisée.':'Mort subite : autonomie totale, aucune aide disponible.';
+ $('t3Instructions').textContent=selectedMode==='one'?'1 page : abaque et manipulation gratuits ; les trophées restent accessibles.':selectedMode==='three'?'3 pages : abaque gratuit, manipulation −1 point.':selectedMode==='five'?'5 pages : chaque aide coûte 1 point.':recordVariant==='lives'?'3 vies : une erreur retire un cœur. Chaque aide coûte 1 point.':'Mort subite : une erreur termine la partie. Chaque aide coûte 1 point.';
  $('t3Verify').classList.remove('hidden');$('t3New').classList.add('hidden');
  if(window.MATHAS_PROGRESS.decimalRoute)$('t3Instructions').textContent+=' · Bonus décimal +25 % sur les points.';
  scoreView();renderAll();
@@ -2285,6 +2298,13 @@ function makeHelp(ex){
 }
 function renderOne(i){
  const ex=series[i],el=$('t3ExList').children[i];if(!el)return;
+ const pointBadge=el.querySelector('.t3PointBadge');
+ const pointState=ex.status==='good'?'earned':['retry','badFinal','corrected'].includes(ex.status)?'lost':'possible';
+ const raw=pointState==='possible'?calcPoints({...ex,status:'good',earnedPoints:null}):calcPoints(ex);
+ const points=pointState==='lost'&&ex.status==='retry'?0:raw;
+ const nominal=points*(window.MATHAS_PROGRESS.decimalRoute?1.25:1);
+ pointBadge.dataset.state=pointState;pointBadge.textContent=nominal.toLocaleString('fr-BE',{maximumFractionDigits:2})+' pts';
+ pointBadge.setAttribute('aria-label',pointBadge.textContent+(pointState==='earned'?' gagnés':pointState==='lost'?' perdus':' possibles')+(window.MATHAS_PROGRESS.decimalRoute?' ; total arrondi en fin de calcul':''));
  el.classList.toggle('helpUsed',!!ex.helpUsed);
  el.classList.toggle('t3good',ex.status==='good'||ex.status==='corrected');
  el.classList.toggle('t3bad',ex.status==='badFinal');
@@ -2295,13 +2315,13 @@ function renderOne(i){
  const input=el.querySelector('.t3Answer');if(input.value!==ex.answer)input.value=ex.answer;
  input.disabled=locked||!['pending','retry'].includes(ex.status);input.classList.toggle('active',i===activeIndex&&!input.disabled);
  const manipulate=el.querySelector('.t3Open'),unitsBtn=el.querySelector('.t3UnitsBtn');
- manipulate.disabled=helpRestricted();unitsBtn.disabled=unitsRestricted();
+ manipulate.disabled=locked||!['pending','retry'].includes(ex.status)||helpRestricted();unitsBtn.disabled=locked||!['pending','retry'].includes(ex.status)||unitsRestricted();
  manipulate.title=helpRestricted()?'Manipulation impossible dès la 4e question en Mort subite':'';
  unitsBtn.title=unitsRestricted()?'Abaque indisponible dès la 2e question en Mort subite':'';
  manipulate.setAttribute('aria-expanded',String(ex.open));
- manipulate.innerHTML=helpRestricted()?'🔒 Manipulation indisponible':`<span>${ex.open?'↔ Masquer la manipulation':'↔ Manipuler la virgule'}</span><small class="t3HelpPrice">${helpPrice('manip')}</small>`;
+ manipulate.innerHTML=helpRestricted()?'🔒 Manipulation indisponible':`<span>${ex.open?'↔ Masquer la manipulation':'↔ Manipuler la virgule'}</span><small class="t3HelpPrice">${ex.status==='retry'?'Gratuit':helpPrice('manip')}</small>`;
  el.querySelector('.t3UnitsBtn').setAttribute('aria-pressed',String(ex.units));
- unitsBtn.innerHTML=unitsRestricted()?'🔒 Abaque indisponible':`<span>${ex.units?'▦ Masquer l’abaque':'▦ Afficher l’abaque'}</span><small class="t3HelpPrice">${helpPrice('units')}</small>`;
+ unitsBtn.innerHTML=unitsRestricted()?'🔒 Abaque indisponible':`<span>${ex.units?'▦ Masquer l’abaque':'▦ Afficher l’abaque'}</span><small class="t3HelpPrice">${ex.status==='retry'?'Gratuit':helpPrice('units')}</small>`;
  el.querySelector('.t3Assistance').classList.toggle('hidden',!ex.open&&!ex.units);
  el.querySelector('.t3Abacus').classList.toggle('hidden',!ex.units);
  const aidRow=el.querySelector('.t3ManipRow');aidRow.classList.toggle('abaqueOnly',ex.units&&!ex.open);aidRow.classList.toggle('manipOnly',ex.open&&!ex.units);aidRow.querySelector('.t3BoardScroll').classList.toggle('hidden',!ex.open);aidRow.querySelector('.t3BoardSide').classList.toggle('hidden',!ex.open);
@@ -2315,7 +2335,7 @@ function renderAll(){
  const host=$('t3ExList');host.replaceChildren();
  series.forEach((ex,i)=>{
   const article=document.createElement('article');article.className='t3Ex';
-  article.innerHTML=`<div class="t3Prompt"><div class="t3Heading"><span class="t3Num">${i+1}</span><div class="t3Expression"><span>${nice(ex.source)} <span class="t3FromUnit">${ex.from}</span> =</span><input class="t3Answer" type="text" inputmode="none" readonly autocomplete="off" spellcheck="false" aria-label="Réponse de la conversion ${i+1} ; pavé numérique de Math’as ou clavier physique" maxlength="13"><span class="t3ToUnit">${ex.to}</span></div></div>
+  article.innerHTML=`<div class="t3Prompt"><div class="t3Heading"><span class="t3Num">${i+1}</span><div class="t3Expression"><span>${nice(ex.source)} <span class="t3FromUnit">${ex.from}</span> =</span><input class="t3Answer" type="text" inputmode="none" readonly autocomplete="off" spellcheck="false" aria-label="Réponse de la conversion ${i+1} ; pavé numérique de Math’as ou clavier physique" maxlength="13"><span class="t3ToUnit">${ex.to}</span></div><span class="t3PointBadge"></span></div>
    <div class="t3Controls"><div class="t3HelpControls"><button class="btn t3HelpBtn t3UnitsBtn" type="button" aria-pressed="false">▦ Afficher l’abaque</button><button class="btn t3HelpBtn t3Open" type="button" aria-expanded="false">↔ Manipuler la virgule</button><div class="t3HelpConfirm hidden" role="dialog" aria-label="Confirmation de l’aide"><p></p><div><button class="btn t3ConfirmCancel" type="button">Annuler</button><button class="btn t3ConfirmOk" type="button">OK</button></div></div></div><div class="t3Status" role="status"></div></div></div>
    <div class="t3Assistance hidden" aria-label="Manipulation de la virgule">
    <div class="t3ManipRow"><div class="t3AbacusZone"><div class="t3Abacus hidden" aria-label="Abaque métrique fixe"><div class="t3UnitLabels hidden"></div></div></div><div class="t3BoardScroll"><div class="t3Board"><div class="t3Movement" aria-hidden="true"></div><div class="t3Digits"></div><div class="t3Commas"></div></div></div>
@@ -2336,14 +2356,14 @@ function renderAll(){
    article.querySelector('.t3ConfirmOk').onclick=()=>{cancel();action();};
   };
   article.querySelector('.t3Open').addEventListener('click',()=>{
-   if(locked||helpRestricted())return;if(ex.open){ex.open=false;renderOne(i);return}
-   const action=()=>{ex.open=true;ex.usedManip=true;ex.helpUsed=selectedMode!=='one';if(!ex.help)ex.help=makeHelp(ex);renderOne(i)};
-   if(selectedMode==='one'||ex.usedManip)action();else ask(action,'manip');
+   if(locked||helpRestricted()||!['pending','retry'].includes(ex.status))return;if(ex.open){ex.open=false;renderOne(i);return}
+   const action=()=>{ex.open=true;if(ex.status!=='retry'){ex.usedManip=true;ex.helpUsed=ex.helpUsed||selectedMode!=='one';}if(!ex.help)ex.help=makeHelp(ex);renderOne(i)};
+   if(ex.status==='retry'||selectedMode==='one'||ex.usedManip)action();else ask(action,'manip');
   });
   article.querySelector('.t3UnitsBtn').addEventListener('click',()=>{
-   if(locked||unitsRestricted())return;if(ex.units){ex.units=false;renderOne(i);return}
-   const action=()=>{ex.units=true;ex.usedUnits=true;ex.helpUsed=ex.helpUsed||selectedMode==='five'||selectedMode==='sudden';if(!ex.help)ex.help=makeHelp(ex);renderOne(i)};
-   if(selectedMode==='one'||selectedMode==='three'||ex.usedUnits)action();else ask(action,'units');
+   if(locked||unitsRestricted()||!['pending','retry'].includes(ex.status))return;if(ex.units){ex.units=false;renderOne(i);return}
+   const action=()=>{ex.units=true;if(ex.status!=='retry'){ex.usedUnits=true;ex.helpUsed=ex.helpUsed||selectedMode==='five'||selectedMode==='sudden';}if(!ex.help)ex.help=makeHelp(ex);renderOne(i)};
+   if(ex.status==='retry'||selectedMode==='one'||selectedMode==='three'||ex.usedUnits)action();else ask(action,'units');
   });
   article.querySelector('.t3AutoZeros').addEventListener('click',()=>{if(locked||!ex.open||!ex.help)return;ex.help.automatic=!ex.help.automatic;renderBoard(i);article.querySelector('.t3AutoZeros').focus()});
   article.querySelector('.t3ResetHelp').addEventListener('click',()=>{if(locked)return;ex.help=makeHelp(ex);renderBoard(i);renderOne(i)});
@@ -2564,6 +2584,11 @@ function renderBoard(i){
    }
    digit.classList.toggle('zero-added',added);
    digit.classList.toggle('zero-removed',removed);
+   if(k===state.comma){
+    const grip=document.createElement('span');grip.className='t3CommaGrip';grip.setAttribute('aria-hidden','true');
+    grip.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+    digit.appendChild(grip);
+   }
    digit.classList.toggle('commaCurrent',k===state.comma);
    digit.classList.toggle('commaOriginal',k===state.original&&k!==state.comma);
    digit.setAttribute('aria-label',`Colonne ${UNITS[k]} : ${removed?'zéro retiré (non compté)':added?'zéro ajouté':displayed[k]||'vide'}${!state.automatic&&(original===''||original==='0')?' ; toucher pour modifier le zéro':''}`);
@@ -2574,10 +2599,11 @@ function renderBoard(i){
  scheduleUnitCorrespondences();
  const closest=x=>{let best=0,dist=Infinity;[...commas.children].forEach((slot,k)=>{const r=slot.getBoundingClientRect(),delta=Math.abs(x-r.left-r.width/2);if(delta<dist){best=k;dist=delta}});return best};
  let pointer=null;
- commas.onpointerdown=e=>{if(locked)return;if(!e.target.closest('.t3Comma'))return;e.preventDefault();pointer=e.pointerId;try{commas.setPointerCapture(e.pointerId)}catch{}};
- commas.onpointermove=e=>{if(e.pointerId!==pointer)return;const next=closest(e.clientX);if(next!==state.comma){state.comma=next;visual()}};
- const end=e=>{if(e.pointerId===pointer){pointer=null;try{if(commas.hasPointerCapture(e.pointerId))commas.releasePointerCapture(e.pointerId)}catch{}}};
- commas.onpointerup=end;commas.onpointercancel=end;
+ const dragSurface=article.querySelector('.t3Board');
+ dragSurface.onpointerdown=e=>{if(locked||!ex.open||!['pending','retry'].includes(ex.status)||pointer!==null||e.button!==0)return;if(!e.target.closest('.t3CommaSlot.selected,.t3CommaGrip'))return;e.preventDefault();pointer=e.pointerId;try{dragSurface.setPointerCapture(e.pointerId)}catch{}};
+ dragSurface.onpointermove=e=>{if(e.pointerId!==pointer)return;const next=closest(e.clientX);if(next!==state.comma){state.comma=next;visual()}};
+ const end=e=>{if(e.pointerId===pointer){pointer=null;try{if(dragSurface.hasPointerCapture(e.pointerId))dragSurface.releasePointerCapture(e.pointerId)}catch{}}};
+ dragSurface.onpointerup=end;dragSurface.onpointercancel=end;dragSurface.onlostpointercapture=end;
 }
 function finishPage(firstGood,corrected=0){
  locked=true;runCorrect+=firstGood;runQuestions+=series.length;

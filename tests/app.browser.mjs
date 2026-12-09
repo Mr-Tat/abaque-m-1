@@ -191,7 +191,7 @@ test('Abaque : 3 vies, réponse incomplète, doublon, cœur perdu permanent ; Mo
    assert.equal(await page.locator('#t3ScoreNow').textContent(),(success<4?25*(success+1):129)+' points');
    await modal(page,'Suivante');
   }
-  assert.equal(await page.locator('.t3Open').isDisabled(),true,'manipulation verrouillée dès la quatrième réussite');
+  assert.equal(await page.locator('.t3Open').isDisabled(),false,'manipulation disponible même après plusieurs réussites');
   for(let remaining=2;remaining>=0;remaining--){
    await inputConversion(page,true);
    await page.evaluate(()=>document.querySelector('#t3Verify').click());
@@ -213,7 +213,7 @@ test('Abaque : 3 vies, réponse incomplète, doublon, cœur perdu permanent ; Mo
    await inputConversion(page);
    assert.equal(await page.locator('#t3ScoreNow').textContent(),(success<4?30*(success+1):155)+' points');
    await modal(page,'Suivante');
-   if(success===0)assert.equal(await page.locator('.t3UnitsBtn').isDisabled(),true);
+   if(success===0)assert.equal(await page.locator('.t3UnitsBtn').isDisabled(),false,'abaque toujours disponible');
   }
   await inputConversion(page,true);await modal(page,'Accueil');
   assert.equal((await progress(page)).suddenBest,5);
@@ -263,7 +263,7 @@ test('Abaque : correction au deuxième essai et aides conservent les points nati
   assert.equal(await page.locator('.t3retry').count(),1);
   await inputConversion(page);await modal(page,'Accueil');
   assert.equal((await progress(page)).modeScores.one,3,'3 bonnes réponses au premier essai, pas 4');
-  assert.equal((await progress(page)).recordsByMode.one,81,'3×25 + 6 points de correction');
+  assert.equal((await progress(page)).recordsByMode.one,75,'3×25 ; aucun point de correction');
   assert.equal(await page.locator('[data-mode="three"]').getAttribute('aria-disabled'),'true');
   for(const [withUnits,expected] of [[false,100],[true,100]]){
    await page.locator('[data-mode="one"]').click();
@@ -561,6 +561,7 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
   assert.equal(await page.locator('#decimalRouteToggle').isVisible(),false);
   await fixture(page,{modeScores:{one:4,three:12,five:20},recordsByMode:{one:111}});
   const before=await progress(page);
+  assert.equal(await page.locator('#decimalRouteToggle').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(198, 40, 53)');
   await page.locator('#decimalRouteToggle').click();
   assert.equal(await page.locator('#personalTrophyCount').textContent(),'0 / 4');
   assert.equal(await page.locator('#launchBtn').isDisabled(),true);
@@ -568,6 +569,22 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
   assert.equal(await page.locator('.homeModeBtn[data-mode="three"]').getAttribute('aria-disabled'),'true');
   await page.locator('.homeModeBtn[data-mode="one"]').click();
   assert.equal(await page.locator('.decimalCommaKey').isVisible(),true);
+
+  // Décimal : même prise sur le repère épais et points nominaux majorés.
+  const firstConversion=page.locator('.t3Ex').first();
+  assert.equal(await firstConversion.locator('.t3PointBadge').textContent(),'31,25 pts');
+  if(!await firstConversion.locator('.t3Comma').isVisible())await firstConversion.locator('.t3Open').click();
+  const decimalComma=firstConversion.locator('.t3Comma');
+  const oldComma=Number(await decimalComma.getAttribute('aria-valuenow'));
+  const nextComma=oldComma<6?oldComma+1:oldComma-1;
+  await firstConversion.locator('.t3CommaGrip').scrollIntoViewIfNeeded();
+  const gripBounds=await firstConversion.locator('.t3CommaGrip').boundingBox();
+  const slotBounds=await firstConversion.locator('.t3CommaSlot').nth(nextComma).boundingBox();
+  assert.ok(gripBounds&&slotBounds);
+  await page.mouse.move(gripBounds.x+gripBounds.width/2,gripBounds.y+gripBounds.height/2);
+  await page.mouse.down();await page.mouse.move(slotBounds.x+slotBounds.width/2,slotBounds.y+slotBounds.height/2,{steps:8});await page.mouse.up();
+  assert.equal(Number(await decimalComma.getAttribute('aria-valuenow')),nextComma);
+
   const {parseLength,formatLength}=await import('../decimal-conversions.mjs');
   const articles=page.locator('.t3Ex');
   assert.equal(await articles.count(),4);
@@ -599,4 +616,45 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
   assert.deepEqual(await progress(page),before);
   assert.deepEqual(app.errors,[]);
  }finally{await app.close();}
+});
+
+
+test('Abaque : prise de la barre de virgule et compteur de points par conversion',async()=>{
+ const h=await setup(),{page}=h;
+ try{
+  await page.goto(h.url);await fixture(page,{modeScores:{one:4,three:12,five:20}});
+  await page.locator('.homeModeBtn[data-mode="five"]').click();
+  const ex=page.locator('.t3Ex').first(),badge=ex.locator('.t3PointBadge');
+  assert.equal(await badge.getAttribute('data-state'),'possible');
+  assert.equal(await badge.textContent(),'25 pts');
+  await ex.locator('.t3Open').click();await ex.locator('.t3ConfirmOk').click();
+  assert.equal(await badge.textContent(),'24 pts');
+  const comma=ex.locator('.t3Comma'),at=Number(await comma.getAttribute('aria-valuenow'));
+  const dest=at<6?at+1:at-1;
+  const grip=ex.locator('.t3CommaGrip');
+  await grip.scrollIntoViewIfNeeded();
+  const a=await grip.boundingBox(),b=await ex.locator('.t3CommaSlot').nth(dest).boundingBox();
+  assert.ok(a&&b&&a.width>=18);
+  await page.mouse.move(a.x+a.width/2,a.y+a.height/2);
+  await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:8});await page.mouse.up();
+  assert.equal(Number(await comma.getAttribute('aria-valuenow')),dest);
+  await comma.focus();await page.keyboard.press(dest>at?'ArrowLeft':'ArrowRight');
+  assert.equal(Number(await comma.getAttribute('aria-valuenow')),at);
+  const articles=page.locator('.t3Ex');
+  for(let i=0;i<await articles.count();i++){
+   const answer=articles.nth(i).locator('.t3Answer');
+   await answer.click();await page.keyboard.type('0');
+  }
+  await page.locator('#t3Verify').click();
+  assert.equal(await badge.getAttribute('data-state'),'lost');
+  assert.equal(await badge.textContent(),'0 pts');
+  const second=articles.nth(1);
+  assert.match(await second.locator('.t3Open').textContent(),/Gratuit/);
+  assert.match(await second.locator('.t3UnitsBtn').textContent(),/Gratuit/);
+  await second.locator('.t3Open').click();
+  await second.locator('.t3UnitsBtn').click();
+  assert.equal(await second.locator('.t3HelpConfirm').isVisible(),false);
+  assert.equal(await second.locator('.t3PointBadge').textContent(),'0 pts');
+  assert.deepEqual(h.errors,[]);
+ }finally{await h.close();}
 });

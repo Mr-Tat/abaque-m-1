@@ -75,3 +75,50 @@ export function generateDecimalConversion(from,to,{fractional=true,maxDecimalPla
  }
  return makeDecimalConversion(mm,from,to);
 }
+
+// Choose the mathematical transition first, then a compatible pair and exact value.
+// On every ordinary page at least two decimal -> integer and one integer -> decimal.
+// Decimal -> decimal appears as soon as the precision and unit gap permit it.
+export function generateDecimalSeries({count=4,maxShift=6,maxDecimalPlaces=3,offset=0,history=[],random=Math.random}={}){
+ if(![1,4,5].includes(count)||!Number.isInteger(maxShift)||maxShift<1||maxShift>6||
+    !Number.isInteger(maxDecimalPlaces)||maxDecimalPlaces<1||maxDecimalPlaces>6)throw new RangeError('Série invalide');
+ const pick=n=>Math.min(n-1,Math.max(0,Math.floor(random()*n)));
+ const shuffle=xs=>{const a=[...xs];for(let i=a.length-1;i>0;i--){const j=pick(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+ const pairs=QUESTION_UNITS.flatMap(from=>QUESTION_UNITS.filter(to=>to!==from&&Math.abs(GRID_UNITS.indexOf(to)-GRID_UNITS.indexOf(from))<=maxShift).map(to=>({from,to})));
+ const candidates=shape=>pairs.flatMap(({from,to})=>{
+  const high=Math.max(factor(from),factor(to)),low=Math.min(factor(from),factor(to));
+  const gap=String(high/low).length-1,available=Math.min(maxDecimalPlaces,String(high).length-1);
+  if(shape==='integer')return [{from,to,scale:high,period:0}];
+  if(shape==='source'&&factor(from)<=factor(to)||shape==='result'&&factor(from)>=factor(to))return [];
+  const min=shape==='both'?gap+1:1,max=shape==='both'?available:Math.min(gap,available);
+  return Array.from({length:Math.max(0,max-min+1)},(_,i)=>({from,to,scale:high/10**(min+i),period:10}));
+ });
+ const fourth=candidates('both').length?'both':offset%3===2?'integer':'result';
+ const cycle=['source','result','source',fourth,'result'];
+ const shapes=count===1?[cycle[offset%cycle.length]]:shuffle(cycle.slice(0,count));
+ const usedPairs=new Set(),usedSteps=new Set(),out=[];
+ for(const shape of shapes){
+  const options=shuffle(candidates(shape));
+  options.sort((a,b)=>{
+   const rank=p=> (usedPairs.has(p.from+'/'+p.to)?0:20)+(usedSteps.has(Math.abs(GRID_UNITS.indexOf(p.from)-GRID_UNITS.indexOf(p.to)))?0:4);
+   return rank(b)-rank(a);
+  });
+  let task;
+  for(let attempt=0;attempt<80;attempt++){
+   const p=options[attempt<20?0:pick(options.length)];
+   if(!p)throw new Error('Transition décimale impossible');
+   const span=Math.floor(MAX_MM/p.scale);
+   const count=p.period?span-Math.floor(span/p.period):span;
+   const k=(pick(count)+attempt)%count,mm=(1+k+(p.period?Math.floor(k/(p.period-1)):0))*p.scale;
+   const t=makeDecimalConversion(mm,p.from,p.to);
+   const key='decimal:'+t.from+'/'+t.to+'/'+t.mm;
+   if(decimalShape(t)!==shape)throw new Error('Transition décimale incohérente');
+   if(out.some(x=>x.from===t.from&&x.to===t.to&&x.mm===t.mm))continue;
+   if(history.includes(key)&&attempt<79)continue;
+   task=t;history.push(key);if(history.length>80)history.shift();break;
+  }
+  if(!task)throw new Error('Série décimale impossible');
+  usedPairs.add(task.from+'/'+task.to);usedSteps.add(Math.abs(GRID_UNITS.indexOf(task.from)-GRID_UNITS.indexOf(task.to)));out.push(task);
+ }
+ return out;
+}
