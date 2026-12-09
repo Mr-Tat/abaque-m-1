@@ -2093,7 +2093,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('moveAbacus').cl
 })();
 </script>
 <script type="module">
-import {generateDecimalConversion,generateDecimalSeries,correctDecimalAnswer,abacusDigits} from './decimal-conversions.mjs';
+import {generateDecimalConversion,generateDecimalSeries,correctDecimalAnswer,abacusDigits} from './decimal-conversions.mjs?v=20261209-transitions';
 /* Activité 3 — conversions d'entiers et de décimaux, avec manipulations locales (aucun serveur). */
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -2122,28 +2122,22 @@ function renderLives(){
 }
 $('homeBtn').addEventListener('click',()=>$('recordLives').classList.add('hidden'));
 let selectedMode=null, pageNumber=0, totalPages=1, runCorrect=0, runQuestions=0, suddenStreak=0, suddenCleanStreak=0, runUsedHelp=false, runFinished=false, runScore=0, runRawScore=0;
-const helpRestricted=()=>selectedMode==='sudden'&&suddenStreak>=3;
-const unitsRestricted=()=>selectedMode==='sudden'&&suddenStreak>=1;
+const helpRestricted=()=>false;
+const unitsRestricted=()=>false;
 const calcPoints=ex=>{
  if(Number.isInteger(ex.earnedPoints))return ex.earnedPoints;
  if(ex.status==='badFinal')return 0;
- if(ex.status==='corrected')return 6;
+ if(ex.status==='corrected')return 0;
  if(ex.status!=='good')return 0;
  const nativeRecordBase=30+5*Math.floor(suddenStreak/4);
  const base=selectedMode==='sudden'?(recordVariant==='lives'?Math.round(nativeRecordBase/1.2):nativeRecordBase):25+2*pageNumber;
- if(selectedMode==='sudden'){
-  if(ex.usedUnits)return Math.round(base*.6);
-  if(ex.usedManip)return Math.round(base*.8);
-  return base;
- }
- const unitsPenalty=selectedMode==='five'&&ex.usedUnits?5:0;
- const manipPenalty=selectedMode!=='one'&&ex.usedManip?10:0;
+ const unitsPenalty=['five','sudden'].includes(selectedMode)&&ex.usedUnits?1:0;
+ const manipPenalty=selectedMode!=='one'&&ex.usedManip?1:0;
  return Math.max(0,base-unitsPenalty-manipPenalty);
 };
 function helpPrice(kind){
- if(selectedMode==='sudden')return kind==='units'?'−40 % des points':'−20 % des points';
- if(kind==='units')return selectedMode==='five'?(window.MATHAS_PROGRESS.decimalRoute?'−5 points avant bonus':'−5 points'):'Gratuit';
- return selectedMode==='one'?'Gratuit':(window.MATHAS_PROGRESS.decimalRoute?'−10 points avant bonus':'−10 points');
+ const free=selectedMode==='one'||(selectedMode==='three'&&kind==='units');
+ return free?'Gratuit':window.MATHAS_PROGRESS.decimalRoute?'−1 point avant bonus':'−1 point';
 }
 function scoreView(message){
  $('t3ScoreNow').textContent=`${runScore} ${runScore===1?'point':'points'}`;
@@ -2276,7 +2270,7 @@ function makeSeries(){
  activeIndex=0;locked=false;correctionMode=false;
  $('t3Summary').textContent='';$('t3Progress').textContent='';$('t3Progress').classList.add('hidden');$('t3Verify').textContent=selectedMode==='sudden'?'✓ Valider':'✓ Vérifier les 4 réponses';
  $('t3PageLabel').textContent=selectedMode==='sudden'?`${recordVariant==='lives'?'3 vies':'Mort subite'} · question ${pageNumber+1}`:`Page ${pageNumber+1} / ${totalPages}`;
- $('t3Instructions').textContent=selectedMode==='sudden'&&recordVariant==='lives'?'3 vies : une réponse fausse termine cette conversion et retire un cœur. Les aides se retirent progressivement.':selectedMode!=='sudden'?(selectedMode==='one'?'1 page : abaque et manipulation gratuits ; les trophées restent accessibles.':selectedMode==='three'?'3 pages : abaque gratuit, manipulation −10 points.':'5 pages : abaque −5 points, manipulation −10 points.'):suddenStreak===0?'Mort subite : aucune erreur permise. Les aides se retirent progressivement.':suddenStreak<3?'Mort subite : unités verrouillées, manipulation de la virgule autorisée.':'Mort subite : autonomie totale, aucune aide disponible.';
+ $('t3Instructions').textContent=selectedMode==='one'?'1 page : abaque et manipulation gratuits ; les trophées restent accessibles.':selectedMode==='three'?'3 pages : abaque gratuit, manipulation −1 point.':selectedMode==='five'?'5 pages : chaque aide coûte 1 point.':recordVariant==='lives'?'3 vies : une erreur retire un cœur. Chaque aide coûte 1 point.':'Mort subite : une erreur termine la partie. Chaque aide coûte 1 point.';
  $('t3Verify').classList.remove('hidden');$('t3New').classList.add('hidden');
  if(window.MATHAS_PROGRESS.decimalRoute)$('t3Instructions').textContent+=' · Bonus décimal +25 % sur les points.';
  scoreView();renderAll();
@@ -2305,7 +2299,7 @@ function makeHelp(ex){
 function renderOne(i){
  const ex=series[i],el=$('t3ExList').children[i];if(!el)return;
  const pointBadge=el.querySelector('.t3PointBadge');
- const pointState=ex.status==='good'||ex.status==='corrected'?'earned':ex.status==='retry'||ex.status==='badFinal'?'lost':'possible';
+ const pointState=ex.status==='good'?'earned':['retry','badFinal','corrected'].includes(ex.status)?'lost':'possible';
  const raw=pointState==='possible'?calcPoints({...ex,status:'good',earnedPoints:null}):calcPoints(ex);
  const points=pointState==='lost'&&ex.status==='retry'?0:raw;
  const nominal=points*(window.MATHAS_PROGRESS.decimalRoute?1.25:1);
