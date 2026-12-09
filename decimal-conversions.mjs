@@ -109,7 +109,7 @@ export function generateDecimalSeries({count=4,maxShift=6,maxDecimalPlaces=3,off
    if(!p)throw new Error('Transition décimale impossible');
    const span=Math.floor(MAX_MM/p.scale);
    const count=p.period?span-Math.floor(span/p.period):span;
-   const k=pick(count),mm=(1+k+(p.period?Math.floor(k/(p.period-1)):0))*p.scale;
+   const k=(pick(count)+attempt)%count,mm=(1+k+(p.period?Math.floor(k/(p.period-1)):0))*p.scale;
    const t=makeDecimalConversion(mm,p.from,p.to);
    const key='decimal:'+t.from+'/'+t.to+'/'+t.mm;
    if(decimalShape(t)!==shape)throw new Error('Transition décimale incohérente');
