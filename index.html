@@ -2093,7 +2093,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('moveAbacus').cl
 })();
 </script>
 <script type="module">
-import {generateDecimalConversion,correctDecimalAnswer,abacusDigits} from './decimal-conversions.mjs';
+import {generateDecimalConversion,generateDecimalSeries,correctDecimalAnswer,abacusDigits} from './decimal-conversions.mjs';
 /* Activité 3 — conversions d'entiers et de décimaux, avec manipulations locales (aucun serveur). */
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -2265,7 +2265,12 @@ function choosePageTask(kind,usedPairs,usedSteps,usedDirections){
 function makeSeries(){
  document.querySelector('.decimalCommaKey').classList.toggle('hidden',!window.MATHAS_PROGRESS.decimalRoute);
  const usedPairs=new Set(),usedSteps=new Set(),usedDirections=new Set();
- series=kindsForPage().map(kind=>choosePageTask(kind,usedPairs,usedSteps,usedDirections));
+ series=window.MATHAS_PROGRESS.decimalRoute?generateDecimalSeries({
+  count:selectedMode==='sudden'?1:4,
+  maxShift:selectedMode==='sudden'?(suddenStreak<3?3:suddenStreak<7?5:6):(pageNumber===0?3:pageNumber===1?5:6),
+  maxDecimalPlaces:selectedMode==='sudden'?Math.min(6,1+Math.floor(suddenStreak/3)):Math.min(6,1+pageNumber),
+  offset:pageNumber,history:historyConversions
+ }).map(task=>({...task,answer:'',open:false,units:false,shown:false,checked:false,status:'pending',help:null,helpUsed:false,usedManip:false,usedUnits:false,earnedPoints:null})):kindsForPage().map(kind=>choosePageTask(kind,usedPairs,usedSteps,usedDirections));
  // Les aides gratuites sont affichées dès le départ et n'empêchent pas la coupe.
  if(selectedMode==='one'||selectedMode==='three')for(const ex of series){ex.units=ex.usedUnits=true;ex.open=ex.usedManip=selectedMode==='one';ex.help=makeHelp(ex);}
  activeIndex=0;locked=false;correctionMode=false;
