@@ -191,7 +191,7 @@ test('Abaque : 3 vies, réponse incomplète, doublon, cœur perdu permanent ; Mo
    assert.equal(await page.locator('#t3ScoreNow').textContent(),(success<4?25*(success+1):129)+' points');
    await modal(page,'Suivante');
   }
-  assert.equal(await page.locator('.t3Open').isDisabled(),true,'manipulation verrouillée dès la quatrième réussite');
+  assert.equal(await page.locator('.t3Open').isDisabled(),false,'manipulation disponible même après plusieurs réussites');
   for(let remaining=2;remaining>=0;remaining--){
    await inputConversion(page,true);
    await page.evaluate(()=>document.querySelector('#t3Verify').click());
@@ -213,7 +213,7 @@ test('Abaque : 3 vies, réponse incomplète, doublon, cœur perdu permanent ; Mo
    await inputConversion(page);
    assert.equal(await page.locator('#t3ScoreNow').textContent(),(success<4?30*(success+1):155)+' points');
    await modal(page,'Suivante');
-   if(success===0)assert.equal(await page.locator('.t3UnitsBtn').isDisabled(),true);
+   if(success===0)assert.equal(await page.locator('.t3UnitsBtn').isDisabled(),false,'abaque toujours disponible');
   }
   await inputConversion(page,true);await modal(page,'Accueil');
   assert.equal((await progress(page)).suddenBest,5);
@@ -263,7 +263,7 @@ test('Abaque : correction au deuxième essai et aides conservent les points nati
   assert.equal(await page.locator('.t3retry').count(),1);
   await inputConversion(page);await modal(page,'Accueil');
   assert.equal((await progress(page)).modeScores.one,3,'3 bonnes réponses au premier essai, pas 4');
-  assert.equal((await progress(page)).recordsByMode.one,81,'3×25 + 6 points de correction');
+  assert.equal((await progress(page)).recordsByMode.one,75,'3×25 ; aucun point de correction');
   assert.equal(await page.locator('[data-mode="three"]').getAttribute('aria-disabled'),'true');
   for(const [withUnits,expected] of [[false,100],[true,100]]){
    await page.locator('[data-mode="one"]').click();
@@ -628,7 +628,7 @@ test('Abaque : prise de la barre de virgule et compteur de points par conversion
   assert.equal(await badge.getAttribute('data-state'),'possible');
   assert.equal(await badge.textContent(),'25 pts');
   await ex.locator('.t3Open').click();await ex.locator('.t3ConfirmOk').click();
-  assert.equal(await badge.textContent(),'15 pts');
+  assert.equal(await badge.textContent(),'24 pts');
   const comma=ex.locator('.t3Comma'),at=Number(await comma.getAttribute('aria-valuenow'));
   const dest=at<6?at+1:at-1;
   const grip=ex.locator('.t3CommaGrip');
