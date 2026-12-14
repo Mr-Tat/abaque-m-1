@@ -131,9 +131,16 @@ body.decimal-route #homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode)>
  #homeScreen .homeGrid{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.8fr)}
 }
 @media(min-width:561px){
- #homeScreen #convertLaunchCard .homeModeBtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px}
+ #homeScreen #convertLaunchCard .homeModeBtn:not(.hidden){display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px}
 }
 @media(max-width:560px){
  #homeScreen #convertLaunchCard .homeModeGrid{grid-template-columns:minmax(0,1fr)}
 }
 #convertScreen .t3Digit.zero-added.zero-added-left{color:#b42336;background:#fce8eb}
+
+/* La largeur réellement disponible (et non celle de l'écran) décide du nombre de colonnes. */
+#homeScreen #convertLaunchCard{container-type:inline-size}
+@media(min-width:561px){
+ @container (max-width:350px){#homeScreen #convertLaunchCard .homeModeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @container (max-width:235px){#homeScreen #convertLaunchCard .homeModeGrid{grid-template-columns:minmax(0,1fr)}}
+}

@@ -571,16 +571,21 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
   assert.equal(await page.locator('#decimalRouteToggle').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(198, 40, 53)');
   const beforeTheme=await page.locator('.shell main').evaluate(el=>getComputedStyle(el).backgroundImage);
   assert.equal(await page.locator('#decimalRouteToggle').evaluate(el=>parseFloat(getComputedStyle(el).borderTopLeftRadius)),999);
+  const checkLabels=async()=>{
+   for(const width of [1440,1280,1191,1024,600,390,320]){
+    await page.setViewportSize({width,height:900});
+    const labels=await page.locator('#convertLaunchCard .homeModeBtn>span:nth-child(2)').evaluateAll(els=>els.filter(el=>el.getClientRects().length).map(el=>{
+     const range=document.createRange();range.selectNodeContents(el);
+     const rects=range.getClientRects(),parent=el.closest('button').getBoundingClientRect();
+     return {text:el.textContent,ok:rects.length===1&&rects[0].left>=parent.left&&rects[0].right<=parent.right};
+    }));
+    assert.ok(labels.length>=2&&labels.every(el=>el.ok),width+'px : '+JSON.stringify(labels));
+   }
+  };
+  await checkLabels();
   await page.locator('#decimalRouteToggle').click();
   assert.notEqual(await page.locator('.shell main').evaluate(el=>getComputedStyle(el).backgroundImage),beforeTheme);
-  for(const width of [1440,1280,1191,1024,600,390,320]){
-   await page.setViewportSize({width,height:900});
-   assert.ok(await page.locator('#convertLaunchCard .homeModeBtn>span:nth-child(2)').evaluateAll(els=>els.every(el=>{
-    const range=document.createRange();range.selectNodeContents(el);
-    const rects=range.getClientRects(),parent=el.closest('button').getBoundingClientRect();
-    return rects.length===1&&rects[0].left>=parent.left&&rects[0].right<=parent.right;
-   })),width+'px : conversions lisibles sur une ligne');
-  }
+  await checkLabels();
   await page.setViewportSize({width:1440,height:900});
   assert.equal(await page.locator('#personalTrophyCount').textContent(),'0 / 4');
   assert.equal(await page.locator('#launchBtn').isDisabled(),true);
