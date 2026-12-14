@@ -206,6 +206,7 @@ body.decimal-route #homeScreen #convertLaunchCard .homeModeBtn{
 #homeScreen #recordChoice .record-sudden{
  --play-top:#e56670;--play-mid:#ba4251;--play-bottom:#82283c;--play-edge:#962b41;--play-shadow:#661d30;
 }
+body.decimal-route #homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode),
 #homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode),
 #homeScreen #recordChoice .t3Mode:not(.lockedMode){
  background:linear-gradient(180deg,var(--play-top),var(--play-mid) 58%,var(--play-bottom));
