@@ -685,3 +685,30 @@ test('Abaque : prise de la barre de virgule et compteur de points par conversion
   assert.deepEqual(h.errors,[]);
  }finally{await h.close();}
 });
+
+test('Accueil : deux meilleurs scores sur la même rangée, sans grand vide dans les conversions',async()=>{
+ const h=await setup(),{page}=h;
+ try{
+  await page.goto(h.url);
+  const check=async()=>{
+   for(const width of [1440,1280,1191,1024,600,390,320]){
+    await page.setViewportSize({width,height:900});
+    const rows=await page.locator('#stage1Dots,#stage2Dots').evaluateAll(els=>els.map(el=>{
+     const row=el.getBoundingClientRect(),caption=el.querySelector('.progressCaption').getBoundingClientRect();
+     const [a,b]=[...el.querySelectorAll('.progressDot')].map(e=>e.getBoundingClientRect());
+     return Math.abs(a.top-b.top)<1&&a.left>=caption.right-1&&b.left>=a.right&&b.right<=row.right+1;
+    }));
+    assert.deepEqual(rows,[true,true],width+'px : deux ronds alignés à droite');
+   }
+  };
+  await check();
+  await fixture(page,{stage1:{passes:['green','green'],passScores:[12,12],topScores:[12,12]},stage2:{passes:['green','green'],passScores:[8,8],topScores:[8,8]},modeScores:{one:4,three:12,five:20}});
+  await check();
+  await page.setViewportSize({width:1440,height:900});
+  assert.ok(await page.locator('#convertLaunchCard').evaluate(el=>{
+   const p=el.querySelector('p').getBoundingClientRect(),grid=el.querySelector('.homeModeGrid').getBoundingClientRect();
+   return grid.top-p.bottom<=30&&grid.top>=p.bottom-1;
+  }),'pas de grand vide au-dessus des exercices');
+  assert.deepEqual(h.errors,[]);
+ }finally{await h.close()}
+});
