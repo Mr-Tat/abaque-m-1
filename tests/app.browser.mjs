@@ -714,3 +714,20 @@ test('Accueil : deux meilleurs scores sur la même rangée, sans grand vide dans
   assert.deepEqual(h.errors,[]);
  }finally{await h.close()}
 });
+
+test('Accueil : relief et flèche de lancement pour les cinq modes',async()=>{
+ const h=await setup(),{page}=h;
+ try{
+  await page.goto(h.url);await fixture(page,{modeScores:{one:4,three:12,five:20}});
+  for(const width of [1440,1191,1024,600,390,320]){
+   await page.setViewportSize({width,height:900});
+   const buttons=await page.locator('#convertLaunchCard .homeModeBtn,#recordChoice .t3Mode').evaluateAll(els=>els.filter(el=>el.getClientRects().length).map(el=>{
+    const title=el.querySelector('strong'),style=getComputedStyle(el),arrow=getComputedStyle(title,'::before');
+    return {shape:style.borderRadius,shadow:style.boxShadow,arrow:arrow.backgroundImage,within:title.scrollWidth<=el.clientWidth};
+   }));
+   assert.equal(buttons.length,5);
+   assert.ok(buttons.every(x=>x.shape==='15px'&&x.shadow!=='none'&&x.arrow.includes('data:image/svg+xml')&&x.within),width+'px '+JSON.stringify(buttons));
+  }
+  assert.deepEqual(h.errors,[]);
+ }finally{await h.close()}
+});
