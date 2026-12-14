@@ -586,7 +586,13 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
    }
   };
   await checkLabels();
-  await page.locator('#decimalRouteToggle').click();
+  await page.setViewportSize({width:390,height:480});
+  const toggle=page.locator('#decimalRouteToggle');
+  await toggle.scrollIntoViewIfNeeded();
+  assert.ok(await page.evaluate(()=>window.scrollY)>0,'départ en bas de page');
+  assert.equal(await toggle.textContent(),'Nombres décimaux →');
+  await toggle.click();
+  await page.waitForFunction(()=>window.scrollY===0);
   assert.notEqual(await page.locator('.shell main').evaluate(el=>getComputedStyle(el).backgroundImage),beforeTheme);
   await checkLabels();
   await page.setViewportSize({width:1440,height:900});
@@ -634,7 +640,11 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
   assert.match(await page.locator('#t3Summary').textContent(),/4\/4 · 125 points/);
   assert.equal((await page.locator('.t3PointBadge').allTextContents()).reduce((sum,s)=>sum+Number.parseInt(s,10),0),125);
   await modal(page,'Accueil');
-  await page.locator('#decimalRouteToggle').click();
+  await page.setViewportSize({width:390,height:480});
+  await toggle.scrollIntoViewIfNeeded();
+  assert.ok(await page.evaluate(()=>window.scrollY)>0,'retour depuis le bas');
+  await toggle.click();
+  await page.waitForFunction(()=>window.scrollY===0);
   assert.equal(await page.locator('#personalTrophyCount').textContent(),'0 / 6');
   assert.deepEqual(await progress(page),before);
   await page.reload();
