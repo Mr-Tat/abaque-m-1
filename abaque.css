@@ -160,3 +160,24 @@ body.decimal-route #homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode)>
  @container (max-width:350px){#homeScreen #convertLaunchCard .homeModeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @container (max-width:235px){#homeScreen #convertLaunchCard .homeModeGrid{grid-template-columns:minmax(0,1fr)}}
 }
+
+/* 14/12/2026 — scores des activités 1/2 sur une rangée et cartes compactes. */
+#homeScreen #launchBtn,#homeScreen #moveLaunchBtn,#homeScreen #convertLaunchCard{padding-bottom:54px}
+#homeScreen :is(#launchBtn,#moveLaunchBtn) .progressDots:not(.hidden){
+ display:grid;grid-template-columns:minmax(0,1fr) repeat(2,max-content);
+ align-items:end;gap:4px;padding-top:8px;margin-top:8px;min-width:0;
+}
+#homeScreen :is(#launchBtn,#moveLaunchBtn) .progressCaption{min-width:0;margin-right:0;gap:3px}
+#homeScreen :is(#launchBtn,#moveLaunchBtn) .progressCaption strong{font-size:.9rem;line-height:1.15}
+#homeScreen :is(#launchBtn,#moveLaunchBtn) .dotResult{min-width:0;gap:3px}
+#homeScreen :is(#launchBtn,#moveLaunchBtn) .dotScore{font-size:.71rem;padding:2px 3px;min-height:20px}
+#homeScreen :is(#launchBtn,#moveLaunchBtn) .progressDot{width:23px;height:23px}
+#homeScreen button.homeCard .homeCardCta{margin:12px auto 10px;min-height:50px;padding:9px 7px;gap:7px;font-size:1rem}
+#homeScreen button.homeCard .homeCardCtaPlay{width:23px;height:23px;font-size:13px}
+#homeScreen #convertLaunchCard>p{min-height:0;margin-bottom:8px}
+#homeScreen #convertLaunchCard .homeModeGrid{margin-top:8px;padding-top:6px}
+#homeScreen :is(#launchBtn,#moveLaunchBtn,#convertLaunchCard)>.trophy-hint{bottom:9px}
+#homeScreen :is(#launchBtn,#moveLaunchBtn,#convertLaunchCard)>.abaque-xp-remaining{bottom:19px}
+@media(min-width:1191px){
+ #homeScreen #launchBtn,#homeScreen #moveLaunchBtn{padding-inline:16px}
+}
