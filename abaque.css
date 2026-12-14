@@ -111,3 +111,29 @@ html:not([data-abaque-demo-state="connected"]):not([data-abaque-demo-state="coll
 @media(max-width:1100px){#homeScreen .homeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#homeScreen #convertLaunchCard{grid-column:1/-1}}
 @media(max-width:600px){#homeScreen .homeGrid{grid-template-columns:minmax(0,1fr)}#homeScreen #recordChoice{padding:18px}#homeScreen #recordChoice .record-buttons{gap:12px}#homeScreen #recordChoice .t3Mode{padding:14px 12px 55px!important}#homeScreen #convertLaunchCard .homeModeGrid{gap:7px}#homeScreen #convertLaunchCard .homeModeBtn{padding:10px 7px 25px}#homeScreen #convertLaunchCard .homeModeBtn strong{font-size:.93rem}}
 @media(max-width:480px){#homeScreen #recordChoice .record-buttons{grid-template-columns:minmax(0,1fr)}#homeScreen #recordChoice .t3Mode{min-height:180px}#homeScreen #convertLaunchCard .homeModeGrid{grid-template-columns:minmax(0,1fr)}#homeScreen #convertLaunchCard .homeModeBtn{min-height:95px}}
+
+/* 14/12/2026 — distinction des parcours, lisibilité des conversions. */
+#decimalRouteToggle{border-radius:999px}
+body.decimal-route{background-color:#e3d5f3;background-image:linear-gradient(130deg,#d9c6ef,#f4e8fb 55%,#c9b4e8)}
+body.decimal-route .shell main{background-color:#efe4fa;background-image:repeating-linear-gradient(0deg,transparent 0 47px,#71539b0b 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,#71539b0b 47px 48px),linear-gradient(155deg,#f7efff,#e7d8f6)}
+body.decimal-route .shell>header{background-image:linear-gradient(115deg,#34224f,#50316e 58%,#704a98)}
+body.decimal-route #homeScreen::before,body.decimal-route #homeScreen::after{background:radial-gradient(ellipse,#ad8bdc44,transparent 72%);box-shadow:none}
+body.decimal-route #homeScreen #convertLaunchCard:not(.lockedCard){--activity-accent:#704a98;--activity-tint:#dcc7f4;background-image:linear-gradient(145deg,#fff,#eee2fc)}
+body.decimal-route #homeScreen #recordChoice:not(.lockedCard){background-image:linear-gradient(145deg,#fff,#eee2fc)}
+body.decimal-route #homeScreen .personal-records{background-image:linear-gradient(145deg,#4c306d,#32224b)}
+#homeScreen #convertLaunchCard .homeModeBtn{padding-inline:7px}
+#homeScreen #convertLaunchCard .homeModeBtn>strong{white-space:nowrap;font-weight:950}
+#homeScreen #convertLaunchCard .homeModeBtn>span:nth-child(2){white-space:nowrap;font-size:.78rem;font-weight:650}
+#homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode)>strong{color:#fff}
+#homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode)>span:nth-child(2){color:#c6e4e6}
+body.decimal-route #homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode)>span:nth-child(2){color:#e0d1f6}
+@media(min-width:1191px){
+ #homeScreen .homeGrid{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.8fr)}
+}
+@media(min-width:561px){
+ #homeScreen #convertLaunchCard .homeModeBtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px}
+}
+@media(max-width:560px){
+ #homeScreen #convertLaunchCard .homeModeGrid{grid-template-columns:minmax(0,1fr)}
+}
+#convertScreen .t3Digit.zero-added.zero-added-left{color:#b42336;background:#fce8eb}

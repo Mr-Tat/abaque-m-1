@@ -520,6 +520,13 @@ test('Virgule : automatique par défaut, traces des zéros dans les deux modes e
   // La première page comporte une conversion avec des zéros terminaux et au moins un déplacement vers la droite.
   const plus=cases.find(c=>c.pos<6),minus=cases.find(c=>c.initial[c.pos]==='0');
   assert.ok(plus&&minus,'la série contient des zéros à ajouter et retirer');
+  const left=cases.find(c=>c.initial[0]==='');
+  assert.ok(left,'une conversion comporte une colonne vide à gauche');
+  await left.comma.focus();await page.keyboard.press('Home');
+  assert.equal(await left.digits.nth(0).evaluate(el=>el.classList.contains('zero-added-left')),true);
+  assert.equal(await left.digits.nth(0).evaluate(el=>getComputedStyle(el).color),'rgb(180, 35, 54)');
+  await left.ex.locator('.t3ResetHelp').click();
+  assert.equal(await left.digits.nth(0).evaluate(el=>el.classList.contains('zero-added-left')),false);
   await plus.comma.focus();await page.keyboard.press('End');
   assert.equal((await plus.logical())[6],'0');
   assert.equal(await plus.digits.nth(6).evaluate(el=>el.classList.contains('zero-added')),true);
@@ -562,7 +569,19 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
   await fixture(page,{modeScores:{one:4,three:12,five:20},recordsByMode:{one:111}});
   const before=await progress(page);
   assert.equal(await page.locator('#decimalRouteToggle').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(198, 40, 53)');
+  const beforeTheme=await page.locator('.shell main').evaluate(el=>getComputedStyle(el).backgroundImage);
+  assert.equal(await page.locator('#decimalRouteToggle').evaluate(el=>parseFloat(getComputedStyle(el).borderTopLeftRadius)),999);
   await page.locator('#decimalRouteToggle').click();
+  assert.notEqual(await page.locator('.shell main').evaluate(el=>getComputedStyle(el).backgroundImage),beforeTheme);
+  for(const width of [1440,1280,1191,1024,600,390,320]){
+   await page.setViewportSize({width,height:900});
+   assert.ok(await page.locator('#convertLaunchCard .homeModeBtn>span:nth-child(2)').evaluateAll(els=>els.every(el=>{
+    const range=document.createRange();range.selectNodeContents(el);
+    const rects=range.getClientRects(),parent=el.closest('button').getBoundingClientRect();
+    return rects.length===1&&rects[0].left>=parent.left&&rects[0].right<=parent.right;
+   })),width+'px : conversions lisibles sur une ligne');
+  }
+  await page.setViewportSize({width:1440,height:900});
   assert.equal(await page.locator('#personalTrophyCount').textContent(),'0 / 4');
   assert.equal(await page.locator('#launchBtn').isDisabled(),true);
   assert.equal(await page.locator('#moveLaunchBtn').isDisabled(),true);
