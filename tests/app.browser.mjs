@@ -751,3 +751,54 @@ test('Accueil : relief et flèche de lancement pour les cinq modes',async()=>{
   assert.deepEqual(h.errors,[]);
  }finally{await h.close()}
 });
+
+test('Correction pédagogique : images modifiables, aide automatique et premier essai préservé',async()=>{
+ const h=await setup(),{page}=h;
+ try{
+  await page.goto(h.url);await page.locator('#launchBtn').click();
+  for(const unit of ['km','m','cm','mm']){
+   await page.locator(`#unitBank [data-id="${unit}"]`).click();
+   await page.locator(`#abaque .col[data-unit="${unit}"]`).click();
+  }
+  await page.locator('#verifyBtn').click();
+  const items=await page.locator('#imagesBank [data-id]').evaluateAll(els=>els.map(el=>({
+   id:el.dataset.id,unit:window.MATHAS_ITEMS.find(item=>item.id===el.dataset.id).unit
+  })));
+  const wrong=items[0];
+  for(const item of items){
+   const column=item===wrong?['km','m','cm','mm'].find(u=>u!==item.unit):item.unit;
+   await page.locator(`#imagesBank [data-id="${item.id}"]`).click();
+   await page.locator(`#abaque .col[data-unit="${column}"]`).click();
+  }
+  await page.locator('#verifyBtn').click();
+  assert.equal(await page.locator('#help').isVisible(),true);
+  assert.equal(await page.locator('#abaque .itemCard.good:disabled').count(),7);
+  const target=page.locator(`#abaque [data-id="${wrong.id}"]`);
+  assert.equal(await target.isEnabled(),true);
+  assert.equal(await target.evaluate(el=>el.classList.contains('bad')),true);
+  await target.click();await page.locator(`#abaque .col[data-unit="${wrong.unit}"]`).click();
+  await page.locator('#verifyBtn').click();await modal(page,'Accueil');
+  assert.equal((await progress(page)).stage1.passScores[0],11);
+  assert.deepEqual(h.errors,[]);
+ }finally{await h.close()}
+});
+
+test('Correction pédagogique : les deux aides de conversion deviennent accessibles automatiquement',async()=>{
+ const h=await setup(),{page}=h;
+ try{
+  await page.goto(h.url);await fixture(page,{modeScores:{one:4,three:12,five:20}});
+  await page.locator('[data-mode="five"]').click();
+  const first=page.locator('.t3Ex').first();
+  assert.equal(await first.locator('.t3Open').getAttribute('aria-expanded'),'false');
+  await inputConversion(page,i=>i===0,{expectModal:false});
+  assert.equal(await first.locator('.t3Open').getAttribute('aria-expanded'),'true');
+  assert.equal(await first.locator('.t3UnitsBtn').getAttribute('aria-expanded'),'true');
+  assert.equal(await first.locator('.t3HelpConfirm').isVisible(),false);
+  assert.equal(await page.locator('.t3Answer:disabled').count(),3);
+  assert.equal(await first.locator('.t3Answer').isEnabled(),true);
+  await inputConversion(page);
+  await modal(page,'Page suivante');
+  assert.equal(await page.locator('.t3Ex').first().locator('.t3Open').getAttribute('aria-expanded'),'false');
+  assert.deepEqual(h.errors,[]);
+ }finally{await h.close()}
+});
