@@ -792,7 +792,7 @@ test('Correction pédagogique : les deux aides de conversion deviennent accessib
   assert.equal(await first.locator('.t3Open').getAttribute('aria-expanded'),'false');
   await inputConversion(page,i=>i===0,{expectModal:false});
   assert.equal(await first.locator('.t3Open').getAttribute('aria-expanded'),'true');
-  assert.equal(await first.locator('.t3UnitsBtn').getAttribute('aria-expanded'),'true');
+  assert.equal(await first.locator('.t3UnitsBtn').getAttribute('aria-pressed'),'true');
   assert.equal(await first.locator('.t3HelpConfirm').isVisible(),false);
   assert.equal(await page.locator('.t3Answer:disabled').count(),3);
   assert.equal(await first.locator('.t3Answer').isEnabled(),true);
