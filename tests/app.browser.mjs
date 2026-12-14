@@ -113,7 +113,17 @@ async function solveMoves(page,{imperfect=false,started=false}={}){
    for(let step=0;step<Math.abs(shift);step++)await page.keyboard.press(shift>0?'ArrowRight':'ArrowLeft');
   }
   await page.locator('#verifyMoves').click();
-  if(part===0&&imperfect)await page.locator('#moveNew').click();
+  if(part===0&&imperfect){
+   assert.equal(await page.locator('#moveHelpRevealed').isVisible(),true);
+   assert.equal(await page.locator('#moveNew').isVisible(),false);
+   assert.equal(await page.locator('.moveRail').nth(1).getAttribute('aria-disabled'),'true');
+   const rail=page.locator('.moveRail').first();
+   const match=(await rail.getAttribute('aria-label')).match(/de (\w+) vers (\w+)/);
+   const shift=units.indexOf(match[2])-units.indexOf(match[1]);
+   await rail.focus();for(let n=0;n<Math.abs(shift);n++)await page.keyboard.press(shift>0?'ArrowRight':'ArrowLeft');
+   await page.locator('#verifyMoves').click();
+   await page.locator('#moveNew').click();
+  }
   else await modal(page,part===0?'Page suivante':'Accueil');
  }
 }
