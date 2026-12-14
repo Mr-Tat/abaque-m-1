@@ -113,7 +113,23 @@ html:not([data-abaque-demo-state="connected"]):not([data-abaque-demo-state="coll
 @media(max-width:480px){#homeScreen #recordChoice .record-buttons{grid-template-columns:minmax(0,1fr)}#homeScreen #recordChoice .t3Mode{min-height:180px}#homeScreen #convertLaunchCard .homeModeGrid{grid-template-columns:minmax(0,1fr)}#homeScreen #convertLaunchCard .homeModeBtn{min-height:95px}}
 
 /* 14/12/2026 — distinction des parcours, lisibilité des conversions. */
-#decimalRouteToggle{border-radius:999px}
+/* Véritable bouton circulaire de lancement, sans déformation. */
+#decimalRouteToggle{
+ width:164px;height:164px;min-height:164px;max-width:100%;
+ border-radius:50%;box-sizing:border-box;padding:19px;
+ font-size:1.04rem;line-height:1.28;text-align:center;white-space:normal;
+ border:4px solid #a91d2a;
+ background-color:#c62835;
+ background-image:radial-gradient(circle at 35% 22%,#ed6a72,#c62835 52%,#a51d2a 100%);
+ box-shadow:inset 0 2px 3px #ffffff90,inset 0 -7px 10px #730e2040,0 5px 0 #831b27,0 9px 16px #62253138;
+}
+body.decimal-route #decimalRouteToggle{
+ background-color:#167b82;border-color:#105c63;
+ background-image:radial-gradient(circle at 35% 22%,#49b6b9,#167b82 55%,#105c63);
+ box-shadow:inset 0 2px 3px #ffffff90,inset 0 -7px 10px #073a4240,0 5px 0 #104f57,0 9px 16px #164c5738;
+}
+#decimalRouteToggle:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 2px 7px #0003,0 2px 0 #831b27}
+#decimalRouteToggle:focus-visible{outline:3px solid #de9e30;outline-offset:5px}
 body.decimal-route{background-color:#e3d5f3;background-image:linear-gradient(130deg,#d9c6ef,#f4e8fb 55%,#c9b4e8)}
 body.decimal-route .shell main{background-color:#efe4fa;background-image:repeating-linear-gradient(0deg,transparent 0 47px,#71539b0b 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,#71539b0b 47px 48px),linear-gradient(155deg,#f7efff,#e7d8f6)}
 body.decimal-route .shell>header{background-image:linear-gradient(115deg,#34224f,#50316e 58%,#704a98)}

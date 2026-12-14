@@ -570,7 +570,10 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
   const before=await progress(page);
   assert.equal(await page.locator('#decimalRouteToggle').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(198, 40, 53)');
   const beforeTheme=await page.locator('.shell main').evaluate(el=>getComputedStyle(el).backgroundImage);
-  assert.equal(await page.locator('#decimalRouteToggle').evaluate(el=>parseFloat(getComputedStyle(el).borderTopLeftRadius)),999);
+  assert.ok(await page.locator('#decimalRouteToggle').evaluate(el=>{
+   const style=getComputedStyle(el),rect=el.getBoundingClientRect();
+   return style.borderTopLeftRadius==='50%'&&Math.abs(rect.width-rect.height)<1;
+  }),'bouton circulaire');
   const checkLabels=async()=>{
    for(const width of [1440,1280,1191,1024,600,390,320]){
     await page.setViewportSize({width,height:900});
