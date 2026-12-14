@@ -190,3 +190,54 @@ body.decimal-route #homeScreen .inactivePrerequisite .integerOnlyNote{
 }
 body.decimal-route #homeScreen .inactivePrerequisite .homeCardCta{display:none}
 body.decimal-route #homeScreen .inactivePrerequisite{opacity:.82}
+
+/* 14/12 — tous les boutons de lancement partagent le relief de « C’est parti ! ». */
+#homeScreen #convertLaunchCard .homeModeBtn,#homeScreen #recordChoice .t3Mode{
+ --play-top:#25a9a4;--play-mid:#12817f;--play-bottom:#0e7477;--play-edge:#0b696e;--play-shadow:#0b565a;
+ border-radius:15px;
+ transition:transform .16s,box-shadow .16s,filter .16s;
+}
+body.decimal-route #homeScreen #convertLaunchCard .homeModeBtn{
+ --play-top:#9876cb;--play-mid:#7650aa;--play-bottom:#563580;--play-edge:#563580;--play-shadow:#422665;
+}
+#homeScreen #recordChoice .record-lives{
+ --play-top:#a36bb5;--play-mid:#82508f;--play-bottom:#502b67;--play-edge:#6f407e;--play-shadow:#412153;
+}
+#homeScreen #recordChoice .record-sudden{
+ --play-top:#e56670;--play-mid:#ba4251;--play-bottom:#82283c;--play-edge:#962b41;--play-shadow:#661d30;
+}
+body.decimal-route #homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode),
+#homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode),
+#homeScreen #recordChoice .t3Mode:not(.lockedMode){
+ background:linear-gradient(180deg,var(--play-top),var(--play-mid) 58%,var(--play-bottom));
+ border:1px solid var(--play-edge);color:#fff;
+ box-shadow:inset 0 2px 0 #ffffff66,0 5px 0 var(--play-shadow),0 9px 16px #154e5c28;
+}
+#homeScreen #convertLaunchCard .homeModeBtn>strong,#homeScreen #recordChoice .t3Mode>strong{
+ display:flex;align-items:center;gap:5px;line-height:1.2;
+}
+#homeScreen #recordChoice .t3Mode>strong{justify-content:center;flex-wrap:wrap}
+#homeScreen #convertLaunchCard .homeModeBtn>strong::before,#homeScreen #recordChoice .t3Mode>strong::before{
+ content:"";display:inline-block;flex:none;width:20px;height:20px;border-radius:50%;
+ background:#ffffff35 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8 5L15 10L8 15Z' fill='white'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#homeScreen #recordChoice .t3Mode>strong::before{width:26px;height:26px}
+#homeScreen #convertLaunchCard .homeModeBtn.lockedMode,#homeScreen #recordChoice .t3Mode.lockedMode{
+ background:linear-gradient(180deg,#c8d3d4,#a4b2b5);border-color:#97a9ad;color:#374955;
+ box-shadow:inset 0 1px 0 #ffffff88,0 3px 0 #899ba0;filter:none;opacity:1;
+}
+#homeScreen #convertLaunchCard .homeModeBtn.lockedMode>strong,#homeScreen #recordChoice .t3Mode.lockedMode>strong{color:#374955}
+#homeScreen #recordChoice .t3Mode.lockedMode .record-caption,#homeScreen #recordChoice .t3Mode.lockedMode .modeResult{color:#374955!important}
+#homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode):hover,
+#homeScreen #recordChoice .t3Mode:not(.lockedMode):hover,
+#homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode):focus-visible,
+#homeScreen #recordChoice .t3Mode:not(.lockedMode):focus-visible{
+ transform:translateY(-2px);filter:brightness(1.05);
+ box-shadow:inset 0 2px 0 #ffffff77,0 7px 0 var(--play-shadow),0 12px 18px #154e5c38;
+}
+#homeScreen #convertLaunchCard .homeModeBtn:not(.lockedMode):active,#homeScreen #recordChoice .t3Mode:not(.lockedMode):active{
+ transform:translateY(3px);box-shadow:inset 0 1px 3px #0003,0 2px 0 var(--play-shadow);
+}
+@media(prefers-reduced-motion:reduce){
+ #homeScreen #convertLaunchCard .homeModeBtn,#homeScreen #recordChoice .t3Mode{transition:none}
+}
