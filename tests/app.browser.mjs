@@ -591,6 +591,7 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
   await checkLabels();
   await page.setViewportSize({width:1440,height:900});
   assert.equal(await page.locator('#personalTrophyCount').textContent(),'0 / 4');
+  assert.equal(await page.locator('.integerOnlyNote:visible').count(),2);
   assert.equal(await page.locator('#launchBtn').isDisabled(),true);
   assert.equal(await page.locator('#moveLaunchBtn').isDisabled(),true);
   assert.equal(await page.locator('.homeModeBtn[data-mode="three"]').getAttribute('aria-disabled'),'true');
@@ -599,7 +600,7 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
 
   // Décimal : même prise sur le repère épais et points nominaux majorés.
   const firstConversion=page.locator('.t3Ex').first();
-  assert.equal(await firstConversion.locator('.t3PointBadge').textContent(),'31,25 pts');
+  assert.equal(await firstConversion.locator('.t3PointBadge').textContent(),'31 pts');
   if(!await firstConversion.locator('.t3Comma').isVisible())await firstConversion.locator('.t3Open').click();
   const decimalComma=firstConversion.locator('.t3Comma');
   const oldComma=Number(await decimalComma.getAttribute('aria-valuenow'));
@@ -631,6 +632,7 @@ test('Parcours décimal : accueil, clavier, score et progression indépendante',
   }
   await page.locator('#t3Verify').click();
   assert.match(await page.locator('#t3Summary').textContent(),/4\/4 · 125 points/);
+  assert.equal((await page.locator('.t3PointBadge').allTextContents()).reduce((sum,s)=>sum+Number.parseInt(s,10),0),125);
   await modal(page,'Accueil');
   await page.locator('#decimalRouteToggle').click();
   assert.equal(await page.locator('#personalTrophyCount').textContent(),'0 / 6');
