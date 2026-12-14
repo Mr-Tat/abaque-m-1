@@ -113,7 +113,17 @@ async function solveMoves(page,{imperfect=false,started=false}={}){
    for(let step=0;step<Math.abs(shift);step++)await page.keyboard.press(shift>0?'ArrowRight':'ArrowLeft');
   }
   await page.locator('#verifyMoves').click();
-  if(part===0&&imperfect)await page.locator('#moveNew').click();
+  if(part===0&&imperfect){
+   assert.equal(await page.locator('#moveHelpRevealed').isVisible(),true);
+   assert.equal(await page.locator('#moveNew').isVisible(),false);
+   assert.equal(await page.locator('.moveRail').nth(1).getAttribute('aria-disabled'),'true');
+   const rail=page.locator('.moveRail').first();
+   const match=(await rail.getAttribute('aria-label')).match(/de (\w+) vers (\w+)/);
+   const shift=units.indexOf(match[2])-units.indexOf(match[1]);
+   await rail.focus();for(let n=0;n<Math.abs(shift);n++)await page.keyboard.press(shift>0?'ArrowRight':'ArrowLeft');
+   await page.locator('#verifyMoves').click();
+   await page.locator('#moveNew').click();
+  }
   else await modal(page,part===0?'Page suivante':'Accueil');
  }
 }
@@ -738,6 +748,57 @@ test('Accueil : relief et flèche de lancement pour les cinq modes',async()=>{
    assert.equal(buttons.length,5);
    assert.ok(buttons.every(x=>x.shape==='15px'&&x.shadow!=='none'&&x.arrow.includes('data:image/svg+xml')&&x.within),width+'px '+JSON.stringify(buttons));
   }
+  assert.deepEqual(h.errors,[]);
+ }finally{await h.close()}
+});
+
+test('Correction pédagogique : images modifiables, aide automatique et premier essai préservé',async()=>{
+ const h=await setup(),{page}=h;
+ try{
+  await page.goto(h.url);await page.locator('#launchBtn').click();
+  for(const unit of ['km','m','cm','mm']){
+   await page.locator(`#unitBank [data-id="${unit}"]`).click();
+   await page.locator(`#abaque .col[data-unit="${unit}"]`).click();
+  }
+  await page.locator('#verifyBtn').click();
+  const items=await page.locator('#imagesBank [data-id]').evaluateAll(els=>els.map(el=>({
+   id:el.dataset.id,unit:window.MATHAS_ITEMS.find(item=>item.id===el.dataset.id).unit
+  })));
+  const wrong=items[0];
+  for(const item of items){
+   const column=item===wrong?['km','m','cm','mm'].find(u=>u!==item.unit):item.unit;
+   await page.locator(`#imagesBank [data-id="${item.id}"]`).click();
+   await page.locator(`#abaque .col[data-unit="${column}"]`).click();
+  }
+  await page.locator('#verifyBtn').click();
+  assert.equal(await page.locator('#help').isVisible(),true);
+  assert.equal(await page.locator('#abaque .itemCard.good:disabled').count(),7);
+  const target=page.locator(`#abaque [data-id="${wrong.id}"]`);
+  assert.equal(await target.isEnabled(),true);
+  assert.equal(await target.evaluate(el=>el.classList.contains('bad')),true);
+  await target.click();await page.locator(`#abaque .col[data-unit="${wrong.unit}"]`).click();
+  await page.locator('#verifyBtn').click();await modal(page,'Accueil');
+  assert.equal((await progress(page)).stage1.passScores[0],11);
+  assert.deepEqual(h.errors,[]);
+ }finally{await h.close()}
+});
+
+test('Correction pédagogique : les deux aides de conversion deviennent accessibles automatiquement',async()=>{
+ const h=await setup(),{page}=h;
+ try{
+  await page.goto(h.url);await fixture(page,{modeScores:{one:4,three:12,five:20}});
+  await page.locator('[data-mode="five"]').click();
+  const first=page.locator('.t3Ex').first();
+  assert.equal(await first.locator('.t3Open').getAttribute('aria-expanded'),'false');
+  await inputConversion(page,i=>i===0,{expectModal:false});
+  assert.equal(await first.locator('.t3Open').getAttribute('aria-expanded'),'true');
+  assert.equal(await first.locator('.t3UnitsBtn').getAttribute('aria-pressed'),'true');
+  assert.equal(await first.locator('.t3HelpConfirm').isVisible(),false);
+  assert.equal(await page.locator('.t3Answer:disabled').count(),3);
+  assert.equal(await first.locator('.t3Answer').isEnabled(),true);
+  await inputConversion(page);
+  await modal(page,'Page suivante');
+  assert.equal(await page.locator('.t3Ex').first().locator('.t3Open').getAttribute('aria-expanded'),'false');
   assert.deepEqual(h.errors,[]);
  }finally{await h.close()}
 });
